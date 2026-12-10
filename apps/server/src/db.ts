@@ -282,3 +282,9 @@ export const gamesMissingHighlights = (): { id: string; day: string; week: numbe
 
 export const countFinishedGames = (): number =>
   Number((db.prepare(`SELECT COUNT(*) AS n FROM games WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'`).get() as Row).n);
+
+/** This team's box stats for each of its games that has a box, by game id. */
+export function teamStatsBySeason(team: string, season: number): Record<string, Record<string, string>> {
+  const rows = db.prepare(`SELECT b.game_id, b.stats FROM team_box b JOIN games g ON g.id = b.game_id WHERE b.team = ? AND g.season = ?`).all(team, season) as Row[];
+  return Object.fromEntries(rows.map((r) => [String(r.game_id), JSON.parse(String(r.stats)) as Record<string, string>]));
+}

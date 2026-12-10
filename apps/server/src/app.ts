@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { easternDay, parseWeekSlug, seasonFor, team, type GameDetail, type WeekResponse } from '@ygg-nfl/shared';
-import { boxFor, byesInWeek, currentWeek, gameById, gamesForTeam, gamesInWeek, highlightsFor, playoffGames, standingsAt } from './db';
+import { boxFor, byesInWeek, currentWeek, gameById, gamesForTeam, gamesInWeek, highlightsFor, playoffGames, standingsAt, teamStatsBySeason } from './db';
 import { liveBox } from './live';
 
 const season = () => seasonFor(easternDay());
@@ -30,7 +30,7 @@ const api = new Hono()
     const t = team(c.req.param('abbr').toUpperCase());
     if (!t) return c.json({ error: 'not found' }, 404);
     const s = Number(c.req.query('season') ?? season());
-    return c.json({ team: t.abbr, season: s, games: gamesForTeam(t.abbr, s) });
+    return c.json({ team: t.abbr, season: s, games: gamesForTeam(t.abbr, s), stats: teamStatsBySeason(t.abbr, s) });
   });
 
 export const app = new Hono().route('/api', api);

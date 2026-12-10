@@ -50,8 +50,11 @@ tr.mine td, li.mine { background: color-mix(in oklch, var(--ygg-text-accent) 8%,
 .narrow { max-width: 28rem; }
 .clickable { cursor: pointer; } .clickable:hover td { background: var(--ygg-surface-raised-color); }
 .linescore { width: auto; min-width: min(100%, 420px); margin-inline: auto; }
-.video-card { position: relative; overflow: hidden; max-width: 880px; }
+.video-card { position: relative; overflow: hidden; width: 100%; max-width: 880px; }
 .video-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.video-play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; color: #fff; background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.45)); }
+.video-play { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; color: #fff; text-align: center; background: rgb(0 0 0 / 0.55); }
+.video-quip { max-width: 30rem; font-size: clamp(15px, 2vw, 19px); line-height: 1.4; text-shadow: 0 1px 8px rgb(0 0 0 / 0.6); }
 .video-play svg { width: 84px; height: 84px; padding: 22px; border-radius: 50%; background: var(--ygg-fill-primary); color: var(--ygg-fill-primary-label); }
 .video-card:hover .video-play svg { transform: scale(1.06); }
+.btn-row.center { justify-content: center; }
+.about section { max-width: 44rem; }

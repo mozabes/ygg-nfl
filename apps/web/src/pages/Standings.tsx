@@ -1,5 +1,6 @@
 import { Card, EmptyState, Grid, Heading, Link, PageHeader, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
 import { CLINCH, CONFERENCES, DIVISIONS, team, type Conference, type Division, type Standing } from '@ygg-nfl/shared';
+import { useNavigate } from 'react-router';
 import { Logo } from '../components/Logo';
 import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
@@ -19,6 +20,7 @@ function DivisionTable({ conf, div, rows, mine }: { conf: Conference; div: Divis
     .filter((r) => team(r.team)?.conf === conf && team(r.team)?.div === div)
     .sort((a, b) => Number(b.pct) - Number(a.pct) || a.seed - b.seed);
   const ties = list.some((r) => r.ties > 0);
+  const navigate = useNavigate();
   return (
     <Card header={`${conf} ${div}`} className="standings-card">
       <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono density="compact">
@@ -37,7 +39,8 @@ function DivisionTable({ conf, div, rows, mine }: { conf: Conference; div: Divis
         </thead>
         <tbody>
           {list.map((r) => (
-            <tr key={r.team} className={mine.includes(r.team) ? 'mine' : ''}>
+            // The whole row opens the team; the name stays a real link for keyboards and screen readers.
+            <tr key={r.team} className={`clickable ${mine.includes(r.team) ? 'mine' : ''}`} onClick={() => navigate(`/teams/${r.team}`)}>
               <td>
                 <Stack direction="row" align="center" gap="xSmall">
                   <Link href={`/teams/${r.team}`} className="team-name">

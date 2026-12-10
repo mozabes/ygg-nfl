@@ -40,6 +40,6 @@ export const useStandings = () => useQuery({ queryKey: ['standings'], queryFn: (
 export const useTeamGames = (abbr: string) =>
   useQuery({
     queryKey: ['team', abbr],
-    queryFn: () => get<{ team: string; season: number; games: Game[] }>(`/teams/${abbr}/games`),
+    queryFn: () => get<{ team: string; season: number; games: Game[]; stats: Record<string, Record<string, string>> }>(`/teams/${abbr}/games`),
     refetchInterval: (q) => liveInterval(q.state.data?.games),
   });

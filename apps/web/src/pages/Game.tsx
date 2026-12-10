@@ -4,7 +4,7 @@ import { BOX_STATS, weekName, weekSlug, type GameDetail } from '@ygg-nfl/shared'
 import { Logo } from '../components/Logo';
 import { WatchBlock } from '../components/Watch';
 import { useGame } from '../lib/api';
-import { shortName, statusText, teamName, winner } from '../lib/format';
+import { longDate, shortName, statusText, teamName, winner } from '../lib/format';
 
 function Scoreboard({ g }: { g: GameDetail }) {
   const win = winner(g);
@@ -70,9 +70,9 @@ function TeamStats({ g }: { g: GameDetail }) {
     <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="compare">
       <thead>
         <tr>
-          <th><span className="team-name"><Logo abbr={g.away} size={24} />{g.away}</span></th>
+          <th><span className="team-name">{g.away}<Logo abbr={g.away} size={24} /></span></th>
           <th />
-          <th data-align="end"><span className="team-name">{g.home}<Logo abbr={g.home} size={24} /></span></th>
+          <th data-align="end"><span className="team-name"><Logo abbr={g.home} size={24} />{g.home}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -107,6 +107,9 @@ export function Game() {
       <Stack gap="xSmall">
         <Eyebrow>
           <Link href={`/week/${weekSlug(w)}`}>{weekName(w)}</Link>
+          {' · '}
+          {/* No day pages in the NFL: the date opens its week too. */}
+          <Link href={`/week/${weekSlug(w)}`}>{longDate(g.start)}</Link>
           {g.venue && ` · ${g.venue}`}
         </Eyebrow>
         <Heading level={1} size="3xLarge">{teamName(g.away)} at {teamName(g.home)}</Heading>
@@ -119,15 +122,22 @@ export function Game() {
         <section aria-label="Highlights">
           <Heading level={2} size="xLarge" className="section-title">Highlights</Heading>
           {/* The NFL blocks embedding its videos, so the thumbnail opens YouTube. */}
-          <Card href={`https://www.youtube.com/watch?v=${video.videoId}`} padded={false} className="video-card" aria-label={`Watch on YouTube: ${video.title}`}>
-            <AspectRatio>
-              <img src={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy" />
-            </AspectRatio>
-            <div className="video-play" aria-hidden="true"><PlayIcon /></div>
-          </Card>
-          <Text size="small" tone="muted" style={{ marginTop: 12 }}>{video.title}</Text>
+          <Stack align="center" gap="small">
+            <Card href={`https://www.youtube.com/watch?v=${video.videoId}`} padded={false} className="video-card" aria-label={`Watch on YouTube: ${video.title}`}>
+              <AspectRatio>
+                <img src={`https://i.ytimg.com/vi/${video.videoId}/hqdefault.jpg`} alt="" loading="lazy" />
+              </AspectRatio>
+              <div className="video-play">
+                <PlayIcon aria-hidden="true" />
+                <Text as="span" weight="semibold" className="video-quip">
+                  Roger Goodell sniffs his own farts and won’t let you play this here. Clicking will take you to YouTube.
+                </Text>
+              </div>
+            </Card>
+            <Text size="small" tone="muted" align="center">{video.title}</Text>
+          </Stack>
           {g.highlights.length > 1 && (
-            <div className="btn-row" style={{ marginTop: 20 }}>
+            <div className="btn-row center" style={{ marginTop: 20 }}>
               {g.highlights.slice(1).map((h) => (
                 <Button key={h.videoId} href={`https://www.youtube.com/watch?v=${h.videoId}`} target="_blank">
                   {h.kind === 'extended' ? 'Full game replay' : 'Highlights'} on YouTube

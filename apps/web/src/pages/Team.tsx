@@ -1,12 +1,27 @@
 import { Grid, Heading, PageHeader, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { useNavigate, useParams } from 'react-router';
-import { record, team as findTeam, weekShort } from '@ygg-nfl/shared';
+import { record, team as findTeam, weekShort, type Game } from '@ygg-nfl/shared';
 import { GameCard } from '../components/Games';
 import { Logo } from '../components/Logo';
 import { FollowButton } from '../components/TeamList';
 import { useStandings, useTeamGames } from '../lib/api';
 import { shortName, statusText } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
+
+/** The regular season with a row for the bye week where there's a gap. */
+function withByes(games: Game[]): (Game | { bye: true; week: number })[] {
+  const out: (Game | { bye: true; week: number })[] = [];
+  let expect = 1;
+  for (const g of games) {
+    if (g.seasonType === 2) for (; expect < g.week; expect++) out.push({ bye: true, week: expect });
+    if (g.seasonType === 2) expect = g.week + 1;
+    out.push(g);
+  }
+  return out;
+}
+
+/** The team's own box numbers per game, in the log's column order. */
+const STAT_COLS = ['totalYards', 'netPassingYards', 'rushingYards', 'firstDowns', 'thirdDownEff', 'turnovers', 'possessionTime'];
 
 export function Team() {
   const abbr = (useParams().abbr ?? '').toUpperCase();
@@ -18,6 +33,7 @@ export function Team() {
   if (!t) return <Text tone="muted">No such team.</Text>;
 
   const games = (data?.games ?? []).filter((g) => g.seasonType >= 2);
+  const stats = data?.stats ?? {};
   const next = games.find((g) => g.state === 'in') ?? games.find((g) => g.state === 'pre');
   const s = standings?.rows.find((r) => r.team === abbr);
 
@@ -44,7 +60,7 @@ export function Team() {
       )}
 
       <section aria-label="Schedule">
-        <Heading level={2} size="xLarge" className="section-title">Schedule</Heading>
+        <Heading level={2} size="xLarge" className="section-title">Game log</Heading>
         {isPending ? (
           <Text tone="muted">Loading…</Text>
         ) : (
@@ -54,10 +70,24 @@ export function Team() {
                 <th>Week</th>
                 <th>Opponent</th>
                 <th>Result</th>
+                <th data-align="end">Yards</th>
+                <th data-align="end">Pass</th>
+                <th data-align="end">Rush</th>
+                <th data-align="end">1st downs</th>
+                <th data-align="end">3rd down</th>
+                <th data-align="end">TO</th>
+                <th data-align="end">Poss.</th>
               </tr>
             </thead>
             <tbody>
-              {games.map((g) => {
+              {withByes(games).map((g) => {
+                if ('bye' in g)
+                  return (
+                    <tr key={`bye-${g.week}`}>
+                      <td>Wk {g.week}</td>
+                      <td colSpan={2 + STAT_COLS.length}><Text as="span" tone="muted" size="small">Bye</Text></td>
+                    </tr>
+                  );
                 const home = g.home === abbr;
                 const opp = home ? g.away : g.home;
                 const us = home ? g.homeScore : g.awayScore;
@@ -77,6 +107,7 @@ export function Team() {
                       </span>
                     </td>
                     <td className={result.startsWith('W') ? 'accent' : ''}>{result}</td>
+                    {STAT_COLS.map((k) => <td key={k} data-align="end">{stats[g.id]?.[k] ?? ''}</td>)}
                   </tr>
                 );
               })}

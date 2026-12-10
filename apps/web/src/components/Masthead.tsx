@@ -15,6 +15,7 @@ export function Masthead() {
       sticky
       plainLinks
       wrapLinks
+      linksAlign="end"
       navLabel="Main"
       className="mast"
       brand={

@@ -67,7 +67,12 @@ export const shortName = (abbr: string) => team(abbr)?.name ?? abbr;
 
 /** "Final", "Final/OT", "3rd 5:42", "Postponed", or the kickoff day and time. */
 export function statusText(g: Game): string {
-  if (g.state === 'pre') return /postpon|cancel/i.test(g.detail) ? g.detail : `${weekdayShort.format(new Date(g.start))} ${tipTime(g.start)}`;
+  if (g.state === 'pre') {
+    if (/postpon|cancel/i.test(g.detail)) return g.detail;
+    // Late-season games wait for flex scheduling: ESPN says TBD and parks them at midnight ET.
+    if (/TBD/i.test(g.detail)) return 'Time TBD';
+    return `${weekdayShort.format(new Date(g.start))} ${tipTime(g.start)}`;
+  }
   return g.detail;
 }
 
@@ -75,3 +80,7 @@ export const winner = (g: Game): string | null =>
   g.state === 'post' && g.homeScore !== null && g.awayScore !== null && g.homeScore !== g.awayScore
     ? g.homeScore > g.awayScore ? g.home : g.away
     : null;
+
+const longDateFmt = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+/** "Sunday, Dec 7" for a kickoff, in the viewer's zone. */
+export const longDate = (iso: string) => longDateFmt.format(new Date(iso));
