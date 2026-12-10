@@ -77,4 +77,3 @@ export function matchHighlight(title: string, published?: string): HighlightMatc
 
 /** The NFL's YouTube channel, and its uploads playlist (UC… → UU…). */
 export const NFL_CHANNEL_ID = 'UCDVYQ4Zhbm3S2dlz7P1GBDg';
-export const NFL_UPLOADS_PLAYLIST = `UU${NFL_CHANNEL_ID.slice(2)}`;

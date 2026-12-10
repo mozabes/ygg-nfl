@@ -1,5 +1,6 @@
 import { Eyebrow, Text } from '@mozabes/ygg-ui';
-import { resolveWatch, type Broadcast, type Game } from '@ygg-nfl/shared';
+import { resolveWatch, type Game } from '@ygg-nfl/shared';
+import { listing } from '@mozabes/ygg-sports/web';
 import { usePrefs } from '../lib/prefs';
 
 /** The resolved answer for one game, as a hook so cards and rows agree. */
@@ -8,16 +9,6 @@ export function useWatch(game: Game) {
   return { ...resolveWatch(game, prefs), configured: prefs.services.length > 0 };
 }
 
-const names = (list: Broadcast[]) => [...new Set(list.map((b) => b.name))].join(' · ');
-
-/** What the source lists, unresolved: "Prime Video", "CBS". */
-export function listing(game: Game): { national: string; local: string } {
-  const national = names(game.broadcasts.filter((b) => b.scope === 'national'));
-  const away = names(game.broadcasts.filter((b) => b.scope === 'away'));
-  const home = names(game.broadcasts.filter((b) => b.scope === 'home'));
-  const local = [away && `${game.away}: ${away}`, home && `${game.home}: ${home}`].filter(Boolean).join(' / ');
-  return { national, local };
-}
 
 function Block({ label, main, lit, note }: { label: string; main: string; lit: boolean; note?: string }) {
   return (

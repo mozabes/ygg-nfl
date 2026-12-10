@@ -8,5 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mozabes/ygg-sports": "file:../../../ygg-sports"
   }
 }

@@ -1,30 +1,11 @@
 import { classify, serviceLabel, type ServiceId } from './broadcasters';
+import type { WatchOption as Option, WatchPrefs as Prefs, WatchResult as Result } from '@mozabes/ygg-sports';
 import { teamsInMarket } from './teams';
 import type { Broadcast } from './types';
 
-/** What the viewer has told us. Kept in the browser, never on the server. */
-export interface WatchPrefs {
-  market: string | null;
-  services: ServiceId[];
-}
-
-export interface WatchOption {
-  /** What to show: the broadcaster's name, or "Sunday Ticket". */
-  label: string;
-  service: ServiceId;
-  /** Why it applies: "National", "Local", "Out of market", "If it airs near you". */
-  note: string;
-}
-
-export interface WatchResult {
-  /** watch: you can see it. maybe: depends on what your local station picks, or nothing posted yet. none: not with your services. */
-  status: 'watch' | 'maybe' | 'none';
-  options: WatchOption[];
-  /** Broadcasts that apply to you but need a service you don't have. */
-  elsewhere: string[];
-  /** One plain sentence for the card. */
-  note: string;
-}
+export type WatchPrefs = Prefs<ServiceId>;
+export type WatchOption = Option<ServiceId>;
+export type WatchResult = Result<ServiceId>;
 
 interface GameLike {
   home: string;

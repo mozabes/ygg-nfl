@@ -1,19 +1,12 @@
-import { useState } from 'react';
 import { Checkbox, Grid, Heading, PageHeader, Select, Stack, Toggle } from '@mozabes/ygg-ui';
 import { TeamList } from '../components/TeamList';
 import { MARKETS, SERVICES } from '@ygg-nfl/shared';
 import { setPrefs, toggleService, usePrefs } from '../lib/prefs';
-import { applyTheme, storedTheme, type ThemeChoice } from '../lib/theme';
-
-const THEMES: { value: ThemeChoice; label: string }[] = [
-  { value: 'dark', label: 'Dark' },
-  { value: 'light', label: 'Light' },
-  { value: 'system', label: 'Match device' },
-];
+import { applyTheme, THEME_CHOICES, useTheme } from '../lib/theme';
 
 export function Settings() {
   const prefs = usePrefs();
-  const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
+  const theme = useTheme();
 
   return (
     <>
@@ -53,14 +46,11 @@ export function Settings() {
         <section>
           <Heading level={2} size="xLarge" className="section-title">Theme</Heading>
           <div className="btn-row" role="group" aria-label="Theme">
-            {THEMES.map((o) => (
+            {THEME_CHOICES.map((o) => (
               <Toggle
                 key={o.value}
                 pressed={theme === o.value}
-                onPressedChange={() => {
-                  setTheme(o.value);
-                  applyTheme(o.value);
-                }}
+                onPressedChange={() => applyTheme(o.value)}
               >
                 {o.label}
               </Toggle>
