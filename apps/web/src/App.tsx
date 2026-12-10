@@ -59,7 +59,7 @@ export function App() {
                 </Stack>
               }
             >
-              Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link> with <Link href="https://github.com/mozabes/ygg-ui">ygg-ui</Link>.
+              Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link> with <Link href="https://mozabes.github.io/ygg-ui/">ygg-ui</Link>.
             </SiteFooter>
           </Container>
         </Routing>
