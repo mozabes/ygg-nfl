@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { Broadcast, Game, GameState, Highlight, HighlightMatch, Standing, TeamBox } from '@ygg-nfl/shared';
+import type { Broadcast, Game, GameState, Highlight, HighlightMatch, Standing, TeamBox, WeekRef } from '@ygg-nfl/shared';
 import { env } from './env';
 
 /**
@@ -18,6 +18,7 @@ db.exec(`
     id TEXT PRIMARY KEY,
     season INTEGER NOT NULL,
     season_type INTEGER NOT NULL,
+    week INTEGER NOT NULL,
     start TEXT NOT NULL,
     day TEXT NOT NULL,
     home TEXT NOT NULL,
@@ -35,7 +36,7 @@ db.exec(`
     box_done INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
   );
-  CREATE INDEX IF NOT EXISTS games_day ON games (day);
+  CREATE INDEX IF NOT EXISTS games_week ON games (season, season_type, week);
   CREATE INDEX IF NOT EXISTS games_home ON games (season, home);
   CREATE INDEX IF NOT EXISTS games_away ON games (season, away);
   CREATE TABLE IF NOT EXISTS team_box (
@@ -52,7 +53,7 @@ db.exec(`
     published TEXT NOT NULL,
     PRIMARY KEY (game_id, kind)
   );
-  -- every NBA channel upload we have seen, matched or not, so the matcher can be improved and
+  -- every NFL channel upload we have seen, matched or not, so the matcher can be improved and
   -- re-run without spending API quota
   CREATE TABLE IF NOT EXISTS yt_uploads (
     video_id TEXT PRIMARY KEY,
@@ -64,14 +65,15 @@ db.exec(`
     team TEXT NOT NULL,
     conf TEXT NOT NULL,
     seed INTEGER NOT NULL,
-    wins INTEGER NOT NULL,
-    losses INTEGER NOT NULL,
-    gb TEXT NOT NULL,
-    streak TEXT NOT NULL,
-    last_ten TEXT NOT NULL,
-    home TEXT NOT NULL,
-    road TEXT NOT NULL,
+    data TEXT NOT NULL,
     PRIMARY KEY (day, team)
+  );
+  CREATE TABLE IF NOT EXISTS byes (
+    season INTEGER NOT NULL,
+    season_type INTEGER NOT NULL,
+    week INTEGER NOT NULL,
+    team TEXT NOT NULL,
+    PRIMARY KEY (season, season_type, week, team)
   );
 `);
 
@@ -85,6 +87,7 @@ const toGame = (r: Row): Game => ({
   id: String(r.id),
   season: Number(r.season),
   seasonType: Number(r.season_type),
+  week: Number(r.week),
   start: String(r.start),
   day: String(r.day),
   home: String(r.home),
@@ -106,12 +109,12 @@ const toGame = (r: Row): Game => ({
 const GAME = `SELECT g.*, (SELECT video_id FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full') AS highlight FROM games g`;
 
 const upsert = db.prepare(`
-  INSERT INTO games (id, season, season_type, start, day, home, away, home_score, away_score, state, detail,
+  INSERT INTO games (id, season, season_type, week, start, day, home, away, home_score, away_score, state, detail,
                      home_lines, away_lines, home_record, away_record, venue, broadcasts, updated_at)
-  VALUES (:id, :season, :seasonType, :start, :day, :home, :away, :homeScore, :awayScore, :state, :detail,
+  VALUES (:id, :season, :seasonType, :week, :start, :day, :home, :away, :homeScore, :awayScore, :state, :detail,
           :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :now)
   ON CONFLICT (id) DO UPDATE SET
-    season = excluded.season, season_type = excluded.season_type, start = excluded.start, day = excluded.day,
+    season = excluded.season, season_type = excluded.season_type, week = excluded.week, start = excluded.start, day = excluded.day,
     home = excluded.home, away = excluded.away, home_score = excluded.home_score, away_score = excluded.away_score,
     state = excluded.state, detail = excluded.detail, home_lines = excluded.home_lines, away_lines = excluded.away_lines,
     home_record = excluded.home_record, away_record = excluded.away_record, venue = excluded.venue,
@@ -127,7 +130,7 @@ export function saveGames(games: Game[]): void {
   try {
     for (const g of games) {
       upsert.run({
-        id: g.id, season: g.season, seasonType: g.seasonType, start: g.start, day: g.day, home: g.home, away: g.away,
+        id: g.id, season: g.season, seasonType: g.seasonType, week: g.week, start: g.start, day: g.day, home: g.home, away: g.away,
         homeScore: g.homeScore, awayScore: g.awayScore, state: g.state, detail: g.detail,
         homeLines: JSON.stringify(g.homeLines), awayLines: JSON.stringify(g.awayLines),
         homeRecord: g.homeRecord, awayRecord: g.awayRecord, venue: g.venue,
@@ -141,12 +144,34 @@ export function saveGames(games: Game[]): void {
   }
 }
 
-export const gamesOnDay = (day: string): Game[] =>
-  (db.prepare(`${GAME} WHERE g.day = ? ORDER BY g.start, g.id`).all(day) as Row[]).map(toGame);
+export const gamesInWeek = (season: number, w: WeekRef): Game[] =>
+  (db.prepare(`${GAME} WHERE g.season = ? AND g.season_type = ? AND g.week = ? ORDER BY g.start, g.id`).all(season, w.seasonType, w.week) as Row[]).map(toGame);
 
-/** The first day after `day` that has games, or null at the end of the stored schedule. */
-export const nextGameDay = (day: string): string | null =>
-  ((db.prepare('SELECT MIN(day) AS d FROM games WHERE day > ?').get(day) as Row)?.d as string | null) ?? null;
+export function saveByes(season: number, w: WeekRef, teams: string[]): void {
+  db.prepare('DELETE FROM byes WHERE season = ? AND season_type = ? AND week = ?').run(season, w.seasonType, w.week);
+  const ins = db.prepare('INSERT OR IGNORE INTO byes (season, season_type, week, team) VALUES (?, ?, ?, ?)');
+  for (const t of teams) ins.run(season, w.seasonType, w.week, t);
+}
+
+export const byesInWeek = (season: number, w: WeekRef): string[] =>
+  (db.prepare('SELECT team FROM byes WHERE season = ? AND season_type = ? AND week = ? ORDER BY team').all(season, w.seasonType, w.week) as Row[]).map((r) => String(r.team));
+
+/**
+ * The week the site opens on: the earliest week with a game not yet final, so results stay up
+ * until the next week kicks off... unless that week has started, then it's the one being played.
+ * With nothing left to play, the last week stored.
+ */
+export function currentWeek(season: number): WeekRef | null {
+  const open = db.prepare(`SELECT season_type AS t, week AS w FROM games WHERE season = ? AND season_type IN (2, 3) AND state <> 'post'
+                           AND detail NOT LIKE 'Postponed%' AND detail NOT LIKE 'Canceled%' ORDER BY season_type, week LIMIT 1`).get(season) as Row | undefined;
+  const last = db.prepare('SELECT season_type AS t, week AS w FROM games WHERE season = ? AND season_type IN (2, 3) ORDER BY season_type DESC, week DESC LIMIT 1').get(season) as Row | undefined;
+  const r = open ?? last;
+  return r ? { seasonType: Number(r.t) as 2 | 3, week: Number(r.w) } : null;
+}
+
+/** Every playoff game of a season, for the bracket. */
+export const playoffGames = (season: number): Game[] =>
+  (db.prepare(`${GAME} WHERE g.season = ? AND g.season_type = 3 ORDER BY g.week, g.start`).all(season) as Row[]).map(toGame);
 
 export const gamesForTeam = (team: string, season: number): Game[] =>
   (db.prepare(`${GAME} WHERE g.season = ? AND g.season_type <> 1 AND (g.home = ? OR g.away = ?) ORDER BY g.start`).all(season, team, team) as Row[]).map(toGame);
@@ -179,10 +204,9 @@ export const boxFor = (gameId: string): TeamBox[] =>
   });
 
 export function saveStandings(day: string, rows: Standing[]): void {
-  const ins = db.prepare(`INSERT OR REPLACE INTO standings (day, team, conf, seed, wins, losses, gb, streak, last_ten, home, road)
-                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const ins = db.prepare('INSERT OR REPLACE INTO standings (day, team, conf, seed, data) VALUES (?, ?, ?, ?, ?)');
   db.exec('BEGIN');
-  for (const s of rows) ins.run(day, s.team, s.conf, s.seed, s.wins, s.losses, s.gb, s.streak, s.lastTen, s.home, s.road);
+  for (const s of rows) ins.run(day, s.team, s.conf, s.seed, JSON.stringify(s));
   db.exec('COMMIT');
 }
 
@@ -194,13 +218,7 @@ export function standingsAt(day?: string): { day: string | null; rows: Standing[
       : db.prepare('SELECT MAX(day) AS d FROM standings').get()
   ) as Row;
   if (!at?.d) return { day: null, rows: [] };
-  const rows = (db.prepare('SELECT * FROM standings WHERE day = ? ORDER BY conf, seed').all(at.d) as Row[]).map(
-    (r): Standing => ({
-      team: String(r.team), conf: r.conf as Standing['conf'], seed: Number(r.seed), wins: Number(r.wins),
-      losses: Number(r.losses), gb: String(r.gb), streak: String(r.streak), lastTen: String(r.last_ten),
-      home: String(r.home), road: String(r.road),
-    }),
-  );
+  const rows = (db.prepare('SELECT data FROM standings WHERE day = ? ORDER BY conf, seed').all(at.d) as Row[]).map((r) => JSON.parse(String(r.data)) as Standing);
   return { day: String(at.d), rows };
 }
 
@@ -209,7 +227,15 @@ export const lastStandingsDay = (): string | null =>
 
 /** Attaches a matched YouTube upload to its game. Returns false when no stored game matches. */
 export function saveHighlight(m: HighlightMatch, u: { videoId: string; title: string; published: string }): boolean {
-  const g = db.prepare('SELECT id FROM games WHERE day = ? AND home = ? AND away = ?').get(m.day, m.home, m.away) as Row | undefined;
+  const [a, b] = m.teams;
+  const pair = '((home = ? AND away = ?) OR (home = ? AND away = ?))';
+  // No week in the title: the pair's latest game that kicked off before the upload, within 4 days.
+  const g = (
+    m.week
+      ? db.prepare(`SELECT id FROM games WHERE season = ? AND season_type = ? AND week = ? AND ${pair}`).get(m.season, m.seasonType, m.week, a, b, b, a)
+      : db.prepare(`SELECT id FROM games WHERE season = ? AND ${pair} AND start <= ? AND start >= ? ORDER BY start DESC LIMIT 1`)
+          .get(m.season, a, b, b, a, u.published, new Date(Date.parse(u.published) - 4 * 86_400_000).toISOString())
+  ) as Row | undefined;
   if (!g) return false;
   db.prepare('INSERT OR REPLACE INTO highlights (game_id, kind, video_id, title, published) VALUES (?, ?, ?, ?, ?)').run(String(g.id), m.kind, u.videoId, u.title, u.published);
   return true;
@@ -248,10 +274,10 @@ export const oldestUpload = (): string | null =>
   ((db.prepare('SELECT MIN(published) AS p FROM yt_uploads').get() as Row)?.p as string | null) ?? null;
 
 /** Finished regular-season/playoff games with no full highlights, oldest first. */
-export const gamesMissingHighlights = (): { id: string; day: string; away: string; home: string }[] =>
-  (db.prepare(`SELECT id, day, away, home FROM games g WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'
+export const gamesMissingHighlights = (): { id: string; day: string; week: number; seasonType: number; away: string; home: string }[] =>
+  (db.prepare(`SELECT id, day, week, season_type, away, home FROM games g WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'
                AND NOT EXISTS (SELECT 1 FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full') ORDER BY day`).all() as Row[]).map((r) => ({
-    id: String(r.id), day: String(r.day), away: String(r.away), home: String(r.home),
+    id: String(r.id), day: String(r.day), week: Number(r.week), seasonType: Number(r.season_type), away: String(r.away), home: String(r.home),
   }));
 
 export const countFinishedGames = (): number =>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Heading, Select, Text } from '@mozabes/ygg-ui';
+import { Checkbox, Grid, Heading, PageHeader, Select, Stack, Toggle } from '@mozabes/ygg-ui';
 import { TeamList } from '../components/TeamList';
 import { MARKETS, SERVICES } from '@ygg-nfl/shared';
 import { setPrefs, toggleService, usePrefs } from '../lib/prefs';
@@ -17,20 +17,19 @@ export function Settings() {
 
   return (
     <>
-      <Heading level={1} className="disp h1">Settings</Heading>
-      <Text className="muted lede">Saved in this browser only. No account needed.</Text>
-      <div className="settings">
+      <PageHeader title="Settings" size="4xLarge" subtitle="Saved in this browser only. No account needed." />
+      <Stack gap="3xLarge" style={{ marginTop: 40 }}>
         <section>
-          <Heading level={2} className="disp h2">Teams you follow</Heading>
+          <Heading level={2} size="xLarge" className="section-title">Teams you follow</Heading>
           <TeamList />
         </section>
 
         <section>
-          <Heading level={2} className="disp h2">Where you watch from</Heading>
+          <Heading level={2} size="xLarge" className="section-title">Where you watch from</Heading>
           <div className="narrow">
           <Select
             label="TV market"
-            helpText="Games of teams in your market are blacked out on League Pass and shown on local channels instead."
+            helpText="Sunday afternoon games of teams in your market are on your local CBS or FOX station; everything else regional is on Sunday Ticket."
             value={prefs.market ?? ''}
             onChange={(e) => setPrefs({ market: e.currentTarget.value || null })}
           >
@@ -43,33 +42,32 @@ export function Settings() {
         </section>
 
         <section>
-          <Heading level={2} className="disp h2">What you have</Heading>
-          <div className="services">
+          <Heading level={2} size="xLarge" className="section-title">What you have</Heading>
+          <Grid minColumnWidth="18rem" gap="large">
             {SERVICES.map((s) => (
               <Checkbox key={s.id} label={s.label} helpText={s.help} checked={prefs.services.includes(s.id)} onChange={() => toggleService(s.id)} />
             ))}
-          </div>
+          </Grid>
         </section>
 
         <section>
-          <Heading level={2} className="disp h2">Theme</Heading>
+          <Heading level={2} size="xLarge" className="section-title">Theme</Heading>
           <div className="btn-row" role="group" aria-label="Theme">
             {THEMES.map((o) => (
-              <Button
+              <Toggle
                 key={o.value}
-                className="btn"
-                aria-pressed={theme === o.value}
-                onClick={() => {
+                pressed={theme === o.value}
+                onPressedChange={() => {
                   setTheme(o.value);
                   applyTheme(o.value);
                 }}
               >
                 {o.label}
-              </Button>
+              </Toggle>
             ))}
           </div>
         </section>
-      </div>
+      </Stack>
     </>
   );
 }

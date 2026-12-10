@@ -51,7 +51,16 @@ export const TEAMS: readonly Team[] = [
   t('SEA', '26', 'Seattle', 'Seahawks', 'NFC', 'West'),
 ];
 
-export const teamByAbbr = new Map(TEAMS.map((x) => [x.abbr, x]));
-export const teamByEspnId = new Map(TEAMS.map((x) => [x.espnId, x]));
+const byAbbr = new Map(TEAMS.map((x) => [x.abbr, x]));
+const byEspn = new Map(TEAMS.map((x) => [x.espnId, x]));
+
+export const team = (abbr: string): Team | undefined => byAbbr.get(abbr);
+export const teamByEspnId = (id: string): Team | undefined => byEspn.get(id);
+
+/** Every market, sorted, for the settings picker. */
+export const MARKETS: readonly string[] = [...new Set(TEAMS.map((x) => x.market))].sort();
+
+export const teamsInMarket = (market: string | null): string[] =>
+  market ? TEAMS.filter((x) => x.market === market).map((x) => x.abbr) : [];
 export const DIVISIONS: readonly Division[] = ['East', 'North', 'South', 'West'];
-export const divisionTeams = (conf: Conference, div: Division) => TEAMS.filter((x) => x.conf === conf && x.div === div);
+export const CONFERENCES: readonly Conference[] = ['AFC', 'NFC'];

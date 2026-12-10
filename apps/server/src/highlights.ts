@@ -1,4 +1,4 @@
-import { addDays, easternDay, matchHighlight } from '@ygg-nfl/shared';
+import { addDays, matchHighlight } from '@ygg-nfl/shared';
 import { allUploads, oldestMissingHighlightDay, oldestUpload, saveHighlight, saveUploads } from './db';
 import { env } from './env';
 import { QuotaError } from './quota';
@@ -8,12 +8,8 @@ import * as yt from './youtube';
 export function matchStored(): number {
   let n = 0;
   for (const u of allUploads()) {
-    const m = matchHighlight(u.title);
-    if (!m) continue;
-    // Titles normally carry the game's date. If not, the game ended the day it was posted
-    // (Eastern) or the day before (late games are posted after midnight).
-    const days = m.day ? [m.day] : [easternDay(u.published), addDays(easternDay(u.published), -1)];
-    if (days.some((day) => saveHighlight({ ...m, day }, u))) n++;
+    const m = matchHighlight(u.title, u.published);
+    if (m && saveHighlight(m, u)) n++;
   }
   return n;
 }

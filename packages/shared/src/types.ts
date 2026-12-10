@@ -15,27 +15,29 @@ export interface Broadcast {
 export interface Game {
   id: string;
   season: number;
-  /** 1 preseason, 2 regular season, 3 playoffs, 5 play-in (ESPN's numbering). */
+  /** 1 preseason, 2 regular season, 3 playoffs (ESPN's numbering). */
   seasonType: number;
-  /** ISO time of tip-off, UTC. */
+  /** Week within the season type: 1–18, or the playoff round (see weeks.ts). */
+  week: number;
+  /** ISO time of kickoff, UTC. */
   start: string;
-  /** The NBA day it belongs to (Eastern date), YYYY-MM-DD. */
+  /** Eastern date of kickoff, YYYY-MM-DD. */
   day: string;
   home: string;
   away: string;
   homeScore: number | null;
   awayScore: number | null;
   state: GameState;
-  /** "Final", "Q3 5:42", "Postponed", "7:00 PM ET". */
+  /** "Final", "Final/OT", "3rd 5:42", "Sun, December 14th at 1:00 PM EST". */
   detail: string;
-  /** Points per period, home and away. Overtimes are periods 5+. */
+  /** Points per quarter, home and away. Overtime is period 5. */
   homeLines: number[];
   awayLines: number[];
   homeRecord: string | null;
   awayRecord: string | null;
   venue: string | null;
   broadcasts: Broadcast[];
-  /** YouTube video id of NBA's full game highlights, once posted. */
+  /** YouTube video id of the NFL's game highlights, once posted. */
   highlight: string | null;
 }
 
@@ -77,15 +79,22 @@ export interface GameDetail extends Game {
 
 export interface Standing {
   team: string;
-  conf: 'East' | 'West';
+  conf: 'AFC' | 'NFC';
+  /** ESPN's playoff seed in the conference (1–16, tiebreakers included). 1–7 are in. */
   seed: number;
   wins: number;
   losses: number;
-  gb: string;
+  ties: number;
+  pct: string;
+  pointsFor: number;
+  pointsAgainst: number;
   streak: string;
-  lastTen: string;
   home: string;
   road: string;
+  divRecord: string;
+  confRecord: string;
+  /** ESPN's clinch mark: z bye, y division, x playoff berth, * home field, e eliminated; '' none. */
+  clincher: string;
 }
 
 export interface StandingsResponse {
@@ -94,21 +103,31 @@ export interface StandingsResponse {
   rows: Standing[];
 }
 
-/** Box stats shown on a game page, in order, with their labels. */
+/** A week's games, plus the teams on bye. */
+export interface WeekResponse {
+  season: number;
+  seasonType: number;
+  week: number;
+  games: Game[];
+  byes: string[];
+  /** The week the site opens on: the first with a game not yet final. */
+  current: { seasonType: number; week: number };
+}
+
+/** Team box stats shown on a game page, in order, with their labels. */
 export const BOX_STATS: readonly { key: string; label: string }[] = [
-  { key: 'fieldGoalsMade-fieldGoalsAttempted', label: 'FG' },
-  { key: 'fieldGoalPct', label: 'FG%' },
-  { key: 'threePointFieldGoalsMade-threePointFieldGoalsAttempted', label: '3P' },
-  { key: 'threePointFieldGoalPct', label: '3P%' },
-  { key: 'freeThrowsMade-freeThrowsAttempted', label: 'FT' },
-  { key: 'freeThrowPct', label: 'FT%' },
-  { key: 'totalRebounds', label: 'Rebounds' },
-  { key: 'offensiveRebounds', label: 'Offensive reb.' },
-  { key: 'assists', label: 'Assists' },
-  { key: 'steals', label: 'Steals' },
-  { key: 'blocks', label: 'Blocks' },
-  { key: 'totalTurnovers', label: 'Turnovers' },
-  { key: 'pointsInPaint', label: 'Points in paint' },
-  { key: 'fastBreakPoints', label: 'Fast-break pts' },
-  { key: 'largestLead', label: 'Largest lead' },
+  { key: 'totalYards', label: 'Total yards' },
+  { key: 'netPassingYards', label: 'Passing' },
+  { key: 'completionAttempts', label: 'Comp/Att' },
+  { key: 'rushingYards', label: 'Rushing' },
+  { key: 'rushingAttempts', label: 'Rushes' },
+  { key: 'yardsPerPlay', label: 'Yards per play' },
+  { key: 'firstDowns', label: 'First downs' },
+  { key: 'thirdDownEff', label: '3rd down' },
+  { key: 'fourthDownEff', label: '4th down' },
+  { key: 'redZoneAttempts', label: 'Red zone' },
+  { key: 'turnovers', label: 'Turnovers' },
+  { key: 'sacksYardsLost', label: 'Sacks-yards' },
+  { key: 'totalPenaltiesYards', label: 'Penalties' },
+  { key: 'possessionTime', label: 'Possession' },
 ];

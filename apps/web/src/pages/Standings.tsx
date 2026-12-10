@@ -1,87 +1,86 @@
-import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
-import type { Standing } from '@ygg-nfl/shared';
+import { Card, EmptyState, Grid, Heading, Link, PageHeader, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { CLINCH, CONFERENCES, DIVISIONS, team, type Conference, type Division, type Standing } from '@ygg-nfl/shared';
+import { Logo } from '../components/Logo';
 import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
-import { team } from '@ygg-nfl/shared';
-import { Logo } from '../components/Logo';
 
-const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wins + s.losses)).toFixed(3).replace(/^0/, ''));
-
-function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine: string[] }) {
+export function ClinchTag({ mark }: { mark: string }) {
+  if (!mark) return null;
   return (
-    <section aria-label={`${name}ern Conference`}>
-      <Heading level={2} className="disp h2 conf-head">{name}</Heading>
-      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
+    <Tag pill variant={mark === 'e' ? 'neutral' : 'success'} title={CLINCH[mark]}>
+      {mark === 'e' ? 'Out' : mark === '*' ? 'Home field' : mark === 'z' ? 'Bye' : mark === 'y' ? 'Division' : 'In'}
+    </Tag>
+  );
+}
+
+function DivisionTable({ conf, div, rows, mine }: { conf: Conference; div: Division; rows: Standing[]; mine: string[] }) {
+  const list = rows
+    .filter((r) => team(r.team)?.conf === conf && team(r.team)?.div === div)
+    .sort((a, b) => Number(b.pct) - Number(a.pct) || a.seed - b.seed);
+  const ties = list.some((r) => r.ties > 0);
+  return (
+    <Card header={`${conf} ${div}`} className="standings-card">
+      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono density="compact">
         <thead>
           <tr>
-            <th className="seed" aria-label="Seed" />
-            <th className="team">Team</th>
-            <th>W</th>
-            <th>L</th>
-            <th>Pct</th>
-            <th>GB</th>
-            <th>Home</th>
-            <th>Road</th>
-            <th>L10</th>
-            <th>Strk</th>
+            <th>Team</th>
+            <th data-align="end">W</th>
+            <th data-align="end">L</th>
+            {ties && <th data-align="end">T</th>}
+            <th data-align="end">Pct</th>
+            <th data-align="end">Div</th>
+            <th data-align="end">PF</th>
+            <th data-align="end">PA</th>
+            <th data-align="end">Strk</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((s) => {
-            const cls = [mine.includes(s.team) && 'mine', s.seed === 6 && 'cut-playoff', s.seed === 10 && 'cut-playin'].filter(Boolean).join(' ');
-            const t = team(s.team);
-            return (
-              <tr key={s.team} className={cls}>
-                <td className="seed">{s.seed}</td>
-                <td className="team">
-                  <span className="with-dot">
-                    <Link href={`/teams/${s.team}`}>
-                      <Logo abbr={s.team} size={28} />
-                      {t ? t.city : s.team}
-                    </Link>
-                    {mine.includes(s.team) && <span className="mine-dot" role="img" aria-label="following" />}
-                  </span>
-                </td>
-                <td>{s.wins}</td>
-                <td>{s.losses}</td>
-                <td>{pct(s)}</td>
-                <td>{s.gb === '0' || s.gb === '-' ? '—' : s.gb}</td>
-                <td>{s.home}</td>
-                <td>{s.road}</td>
-                <td>{s.lastTen}</td>
-                <td>{s.streak}</td>
-              </tr>
-            );
-          })}
+          {list.map((r) => (
+            <tr key={r.team} className={mine.includes(r.team) ? 'mine' : ''}>
+              <td>
+                <Stack direction="row" align="center" gap="xSmall">
+                  <Link href={`/teams/${r.team}`} className="team-name">
+                    <Logo abbr={r.team} size={26} />
+                    {team(r.team)?.name}
+                  </Link>
+                  <ClinchTag mark={r.clincher} />
+                </Stack>
+              </td>
+              <td data-align="end">{r.wins}</td>
+              <td data-align="end">{r.losses}</td>
+              {ties && <td data-align="end">{r.ties}</td>}
+              <td data-align="end">{r.pct}</td>
+              <td data-align="end">{r.divRecord}</td>
+              <td data-align="end">{r.pointsFor}</td>
+              <td data-align="end">{r.pointsAgainst}</td>
+              <td data-align="end">{r.streak}</td>
+            </tr>
+          ))}
         </tbody>
       </SimpleTable>
-    </section>
+    </Card>
   );
 }
 
 export function Standings() {
-  const { data, isPending, error } = useStandings();
-  const { teams } = usePrefs();
-  const rows = data?.rows ?? [];
+  const q = useStandings();
+  const { teams: mine } = usePrefs();
+  const rows = q.data?.rows ?? [];
   return (
-    <>
-      <Heading level={1} className="disp h1" style={{ marginBottom: 56 }}>The Standings</Heading>
-      {isPending && <Text className="empty">Loading…</Text>}
-      {error && <Text className="empty">Couldn’t load standings.</Text>}
-      {data && rows.length === 0 && <Text className="empty">No standings yet. The server saves them after its first sync.</Text>}
-      {rows.length > 0 && (
-        <>
-          <div className="conf-grid">
-            <ConfTable name="East" rows={rows.filter((r) => r.conf === 'East')} mine={teams} />
-            <ConfTable name="West" rows={rows.filter((r) => r.conf === 'West')} mine={teams} />
-          </div>
-          <Text className="foot">
-            Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <span className="mine-dot" aria-hidden="true" /> teams you follow.
-            {data?.day && ` As of ${formatLongDay(data.day)}.`}
-          </Text>
-        </>
-      )}
-    </>
+    <Stack gap="3xLarge">
+      <PageHeader title="Standings" size="4xLarge" subtitle={q.data?.day ? `As of ${formatLongDay(q.data.day)}` : undefined} />
+      {q.isPending && <Text tone="muted">Loading…</Text>}
+      {!q.isPending && rows.length === 0 && <EmptyState title="No standings yet" description="They appear after the first sync." />}
+      {rows.length > 0 &&
+        CONFERENCES.map((c) => (
+          <section key={c} aria-label={c}>
+            <Heading level={2} size="3xLarge" className="section-title">{c}</Heading>
+            <Grid minColumnWidth="30rem" gap="large">
+              {DIVISIONS.map((d) => <DivisionTable key={d} conf={c} div={d} rows={rows} mine={mine} />)}
+            </Grid>
+          </section>
+        ))}
+    </Stack>
   );
 }

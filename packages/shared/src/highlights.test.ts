@@ -2,31 +2,33 @@ import { describe, expect, it } from 'vitest';
 import { matchHighlight } from './highlights';
 
 describe('matchHighlight', () => {
-  it('reads a full game highlights title with a tournament tag', () => {
-    expect(matchHighlight('CELTICS at HAWKS | EMIRATES NBA CUP 🏆  | FULL GAME HIGHLIGHTS | December 8, 2026')).toEqual({
-      away: 'BOS', home: 'ATL', day: '2026-12-08', kind: 'full',
+  it('reads a regular-season title', () => {
+    expect(matchHighlight('Dallas Cowboys vs Seattle Seahawks Game Highlights | 2026 NFL Season Week 13')).toEqual({
+      teams: ['DAL', 'SEA'], season: 2026, seasonType: 2, week: 13, kind: 'full',
     });
   });
-  it('marks extended cuts', () => {
-    expect(matchHighlight('EXTENDED: SPURS at GRIZZLIES | EMIRATES NBA CUP 🏆 | FULL GAME HIGHLIGHTS | December 8, 2026')).toMatchObject({
-      away: 'SAS', home: 'MEM', kind: 'extended',
-    });
+  it('reads a playoff round', () => {
+    expect(matchHighlight('Buffalo Bills vs Kansas City Chiefs Game Highlights | 2026 NFL Divisional Round')).toMatchObject({ seasonType: 3, week: 2 });
+    expect(matchHighlight('Eagles vs Chiefs Game Highlights | Super Bowl LXI')).toBeNull(); // no season year
   });
-  it('handles two-word and numeric nicknames', () => {
-    expect(matchHighlight('TRAIL BLAZERS at 76ERS | FULL GAME HIGHLIGHTS | January 3, 2027')).toEqual({
-      away: 'POR', home: 'PHI', day: '2027-01-03', kind: 'full',
-    });
+  it('tells the two LA and NY teams apart by nickname', () => {
+    expect(matchHighlight('New York Jets vs Los Angeles Rams Game Highlights | 2026 NFL Season Week 2')?.teams).toEqual(['NYJ', 'LAR']);
   });
-  it('forgives small typos in team names', () => {
-    expect(matchHighlight('SUNS at PELCIANS | FULL GAME HIGHLIGHTS | November 23, 2026')).toEqual({
-      away: 'PHX', home: 'NOP', day: '2026-11-23', kind: 'full',
-    });
+  it('forgives typos, holiday names, a missing season and a misplaced week', () => {
+    expect(matchHighlight('Cincinatti Bengals vs. Cleveland Browns Game Highlights | NFL 2026 Season Week 13')?.teams).toEqual(['CIN', 'CLE']);
+    expect(matchHighlight('Minnesota Vikings vs New Orleans Saint Game Highlights | NFL 2026 Season Week 5')?.teams).toEqual(['MIN', 'NO']);
+    expect(matchHighlight('Chicago Bears vs. Detroit Lions Thanksgiving Day Game Highlights | 2026 NFL Season Week 12')).toMatchObject({ week: 12 });
+    expect(matchHighlight('Carolina Panthers vs. Atlanta Falcons Game Highlights | NFL Week 2', '2026-09-20T20:00:00Z')).toMatchObject({ season: 2026, week: 2 });
+    expect(matchHighlight('New England Patriots vs. Seattle Seahawks Game Highlights Week 1 | NFL 2026')).toMatchObject({ week: 1 });
+    expect(matchHighlight('Cleveland Browns vs Tampa Bay Buccaneers Game Highlights', '2026-09-20T20:00:00Z')).toMatchObject({ week: 0 });
   });
-  it('ignores clips and recaps', () => {
-    expect(matchHighlight('Wemby & The Spurs Can’t Be Stopped 👀 | 10-Game Win Streak Highlights')).toBeNull();
-    expect(matchHighlight('LeBron James & VJ Edgecombe Put on a Dunk Show With Back-to-Back Highlights 🏆 | December 4, 2026')).toBeNull();
-    expect(matchHighlight("NBA's Top 5 Plays of the Night | December 8, 2026")).toBeNull();
-    expect(matchHighlight("NBA's Nightly Recap | December 8, 2026")).toBeNull();
-    expect(matchHighlight('Wemby is going off! 🔥')).toBeNull();
+  it('reads plain "Highlights" and full game replays', () => {
+    expect(matchHighlight('Buffalo Bills vs Minnesota Vikings Highlights | 2026 NFL Season Week 9')).toMatchObject({ teams: ['BUF', 'MIN'], week: 9, kind: 'full' });
+    expect(matchHighlight('CARDINAL COMEBACK! Arizona Cardinals vs. Dallas Cowboys FULL GAME | NFL 2026 Season Week 8')).toMatchObject({ teams: ['ARI', 'DAL'], kind: 'extended' });
+    expect(matchHighlight('Cardinals vs. Cowboys Week 8 Recap | NFL Daily')).toBeNull();
+  });
+  it('ignores previews and other videos', () => {
+    expect(matchHighlight('Minnesota Vikings vs New England Patriots | 2026 Week 14 Game Preview')).toBeNull();
+    expect(matchHighlight('Week 13 Mic\'d Up! | Game Day All Access')).toBeNull();
   });
 });

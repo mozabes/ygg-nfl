@@ -1,16 +1,20 @@
 import { Hono } from 'hono';
-import { easternDay, isDay, seasonFor, team, type GameDetail } from '@ygg-nfl/shared';
-import { boxFor, gameById, gamesForTeam, gamesOnDay, highlightsFor, nextGameDay, standingsAt } from './db';
+import { easternDay, parseWeekSlug, seasonFor, team, type GameDetail, type WeekResponse } from '@ygg-nfl/shared';
+import { boxFor, byesInWeek, currentWeek, gameById, gamesForTeam, gamesInWeek, highlightsFor, playoffGames, standingsAt } from './db';
 import { liveBox } from './live';
+
+const season = () => seasonFor(easternDay());
 
 const api = new Hono()
   .get('/health', (c) => c.json({ ok: true }))
-  .get('/games', (c) => {
-    const day = c.req.query('day') ?? easternDay();
-    if (!isDay(day)) return c.json({ error: 'day must be YYYY-MM-DD' }, 400);
-    const games = gamesOnDay(day);
-    // An empty day says where the next slate is, so the page can show it instead of nothing.
-    return c.json({ day, games, nextDay: games.length === 0 ? nextGameDay(day) : null });
+  .get('/weeks/:slug', (c) => {
+    const s = season();
+    const current = currentWeek(s) ?? { seasonType: 2, week: 1 };
+    const slug = c.req.param('slug');
+    const w = slug === 'current' ? current : parseWeekSlug(slug);
+    if (!w) return c.json({ error: 'week must be 1–18, wild-card, divisional, conference or super-bowl' }, 400);
+    const body: WeekResponse = { season: s, seasonType: w.seasonType, week: w.week, games: gamesInWeek(s, w), byes: byesInWeek(s, w), current };
+    return c.json(body);
   })
   .get('/games/:id', async (c) => {
     const g = gameById(c.req.param('id'));
@@ -20,16 +24,13 @@ const api = new Hono()
     const detail: GameDetail = { ...g, box, highlights: highlightsFor(g.id) };
     return c.json(detail);
   })
-  .get('/standings', (c) => {
-    const day = c.req.query('day');
-    if (day && !isDay(day)) return c.json({ error: 'day must be YYYY-MM-DD' }, 400);
-    return c.json(standingsAt(day));
-  })
+  .get('/standings', (c) => c.json(standingsAt()))
+  .get('/playoffs', (c) => c.json({ season: season(), standings: standingsAt(), games: playoffGames(season()) }))
   .get('/teams/:abbr/games', (c) => {
     const t = team(c.req.param('abbr').toUpperCase());
     if (!t) return c.json({ error: 'not found' }, 404);
-    const season = Number(c.req.query('season') ?? seasonFor(easternDay()));
-    return c.json({ team: t.abbr, season, games: gamesForTeam(t.abbr, season) });
+    const s = Number(c.req.query('season') ?? season());
+    return c.json({ team: t.abbr, season: s, games: gamesForTeam(t.abbr, s) });
   });
 
 export const app = new Hono().route('/api', api);

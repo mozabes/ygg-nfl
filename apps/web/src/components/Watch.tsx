@@ -10,7 +10,7 @@ export function useWatch(game: Game) {
 
 const names = (list: Broadcast[]) => [...new Set(list.map((b) => b.name))].join(' · ');
 
-/** What the source lists, unresolved: "Prime Video", or "IND: DAZN IND / WAS: MNMT". */
+/** What the source lists, unresolved: "Prime Video", "CBS". */
 export function listing(game: Game): { national: string; local: string } {
   const national = names(game.broadcasts.filter((b) => b.scope === 'national'));
   const away = names(game.broadcasts.filter((b) => b.scope === 'away'));
@@ -22,9 +22,9 @@ export function listing(game: Game): { national: string; local: string } {
 function Block({ label, main, lit, note }: { label: string; main: string; lit: boolean; note?: string }) {
   return (
     <div className="watch">
-      <Eyebrow marker={false} className="kicker muted">{label}</Eyebrow>
-      <Text as="div" size="inherit" className={`watch-main ${lit ? 'accent' : 'muted'}`}>{main}</Text>
-      {note && <Text as="div" size="inherit" className="watch-note">{note}</Text>}
+      <Eyebrow marker={false}>{label}</Eyebrow>
+      <Text as="div" display size="xLarge" className={lit ? 'accent' : 'muted'}>{main}</Text>
+      {note && <Text as="div" size="small" tone="muted">{note}</Text>}
     </div>
   );
 }
@@ -37,10 +37,10 @@ export function WatchBlock({ game }: { game: Game }) {
   if (!w.configured || game.broadcasts.length === 0) {
     return (
       <Block
-        label={l.national ? 'National TV' : 'On TV'}
+        label="On TV"
         main={l.national || (l.local ? 'Local broadcasts' : 'Not posted yet')}
         lit={game.broadcasts.length > 0}
-        note={l.local || (game.broadcasts.length === 0 ? 'Broadcasters are usually posted the day before or the day of the game.' : undefined)}
+        note={l.local || (game.broadcasts.length === 0 ? 'Broadcasters are usually posted a few days before the game.' : undefined)}
       />
     );
   }
@@ -61,12 +61,12 @@ export function WatchInline({ game }: { game: Game }) {
   if (game.state === 'post') return null;
   const l = listing(game);
   const raw = [l.national, l.local].filter(Boolean).join(' / ');
-  if (!raw) return <Text as="span" size="inherit" className="muted">Not posted yet</Text>;
+  if (!raw) return <Text as="span" size="small" tone="muted">TV not posted yet</Text>;
   const answer = w.configured && w.options.length > 0 ? w.options.map((o) => o.label).join(' · ') : null;
   return (
-    <span className="watch-inline">
-      {answer ? <Text as="span" size="inherit" className="accent">{answer}</Text> : l.national ? <Text as="span" size="inherit" className="accent">{l.national}</Text> : null}
-      <Text as="span" size="inherit" className="muted">{answer ? raw : l.local}</Text>
-    </span>
+    <Text as="span" size="small" className="watch-inline">
+      <span className="accent">{answer ?? l.national}</span>
+      {answer && answer !== raw && <span className="muted"> · {raw}</span>}
+    </Text>
   );
 }

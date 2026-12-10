@@ -1,4 +1,4 @@
-/** The NBA's day is the Eastern calendar date: a 10:30 PM ET tip in LA still belongs to that day. */
+/** Dates: a game's day is its Eastern calendar date. */
 
 const easternDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'America/New_York',
@@ -19,10 +19,10 @@ export function addDays(day: string, n: number): string {
 
 export const isDay = (s: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 
-/** ESPN's season year is the year it ends: 2026–27 is 2027. Seasons turn over in August. */
+/** An NFL season is named for the year it starts: January and February games belong to the year before. */
 export function seasonFor(day: string): number {
   const [y, m] = day.split('-').map(Number) as [number, number];
-  return m >= 8 ? y + 1 : y;
+  return m >= 3 ? y : y - 1;
 }
 
-export const seasonLabel = (season: number): string => `${season - 1}–${String(season).slice(2)}`;
+export const seasonLabel = (season: number): string => `${season} season`;

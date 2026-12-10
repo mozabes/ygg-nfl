@@ -3,7 +3,7 @@
  * no SLA and can change shape, so everything is parsed defensively here and nowhere else. To
  * switch sources, write another file that returns the same shapes.
  */
-import { easternDay, teamByEspnId, type Broadcast, type BroadcastScope, type Game, type GameState, type PlayerLine, type Standing, type TeamBox } from '@ygg-nfl/shared';
+import { easternDay, teamByEspnId, type Broadcast, type BroadcastScope, type Game, type GameState, type PlayerLine, type Standing, type TeamBox, type WeekRef } from '@ygg-nfl/shared';
 
 const BASE = 'https://site.api.espn.com/apis';
 const HEADERS = { 'User-Agent': 'ygg-nfl/0.1 (personal schedule site)', Accept: 'application/json' };
@@ -47,7 +47,7 @@ function toGame(ev: Json): Game | null {
   const a = side('away');
   const home = teamByEspnId(String(h?.team?.id));
   const away = teamByEspnId(String(a?.team?.id));
-  // All-Star and exhibition games against non-NBA teams have no mapping: skip them.
+  // The Pro Bowl (AFC vs NFC) has no team mapping: skip it.
   if (!home || !away) return null;
   const state = (ev.status?.type?.state ?? 'pre') as GameState;
   const lines = (c: Json) => ((c?.linescores ?? []) as Json[]).map((l) => num(l.value ?? l.displayValue) ?? 0);
@@ -57,6 +57,7 @@ function toGame(ev: Json): Game | null {
     id: String(ev.id),
     season: Number(ev.season?.year),
     seasonType: Number(ev.season?.type ?? 2),
+    week: Number(ev.week?.number ?? 0),
     start,
     day: easternDay(start),
     home: home.abbr,
@@ -75,10 +76,27 @@ function toGame(ev: Json): Game | null {
   };
 }
 
-/** Every game on one Eastern day (YYYY-MM-DD). ESPN takes one date per request. */
-export async function scoreboard(day: string): Promise<Game[]> {
-  const data = await get(`/site/v2/sports/basketball/nba/scoreboard?dates=${day.replaceAll('-', '')}`);
-  return ((data.events ?? []) as Json[]).map(toGame).filter((g): g is Game => g !== null);
+export interface WeekBoard {
+  games: Game[];
+  byes: string[];
+  /** ESPN's idea of the current season, type and week (only meaningful without a week given). */
+  current: { season: number; seasonType: number; week: number };
+}
+
+/** Every game in one week of a season, and the teams on bye. One request. */
+/** With no week, ESPN's current one (pass season 0). */
+export async function scoreboard(season: number, w?: WeekRef): Promise<WeekBoard> {
+  const q = w && season ? `?seasontype=${w.seasonType}&week=${w.week}&dates=${season}` : '';
+  const data = await get(`/site/v2/sports/football/nfl/scoreboard${q}`);
+  const games = ((data.events ?? []) as Json[]).map(toGame).filter((g): g is Game => g !== null);
+  // The scoreboard's own week stamp is reliable when an event lacks one.
+  for (const g of games) if (!g.week) g.week = Number(data.week?.number ?? w?.week ?? 0);
+  const byes = ((data.week?.teamsOnBye ?? []) as Json[]).map((t) => teamByEspnId(String(t.id))?.abbr).filter((x): x is string => !!x);
+  return {
+    games,
+    byes,
+    current: { season: Number(data.season?.year), seasonType: Number(data.season?.type), week: Number(data.week?.number) },
+  };
 }
 
 function playerLines(group: Json): { labels: string[]; players: PlayerLine[]; totals: string[] } {
@@ -101,7 +119,7 @@ function playerLines(group: Json): { labels: string[]; players: PlayerLine[]; to
 
 /** Team totals and every player's line for a game (final or in progress). */
 export async function teamBox(gameId: string): Promise<TeamBox[]> {
-  const data = await get(`/site/v2/sports/basketball/nba/summary?event=${encodeURIComponent(gameId)}`);
+  const data = await get(`/site/v2/sports/football/nfl/summary?event=${encodeURIComponent(gameId)}`);
   const groups = (data.boxscore?.players ?? []) as Json[];
   return ((data.boxscore?.teams ?? []) as Json[])
     .map((t): TeamBox | null => {
@@ -117,25 +135,31 @@ export async function teamBox(gameId: string): Promise<TeamBox[]> {
 
 /** Current standings, both conferences, seeded the way ESPN seeds them (tiebreakers included). */
 export async function standings(): Promise<Standing[]> {
-  const data = await get('/v2/sports/basketball/nba/standings');
+  const data = await get('/v2/sports/football/nfl/standings');
   const rows: Standing[] = [];
   for (const conf of (data.children ?? []) as Json[]) {
-    const c = String(conf.name).startsWith('East') ? 'East' : 'West';
+    const c = String(conf.abbreviation ?? conf.name).includes('NFC') || String(conf.name).startsWith('National') ? 'NFC' : 'AFC';
     for (const e of (conf.standings?.entries ?? []) as Json[]) {
       const team = teamByEspnId(String(e.team?.id));
       if (!team) continue;
       const stat = (name: string) => ((e.stats ?? []) as Json[]).find((s) => s.name === name);
+      const shown = (name: string) => String(stat(name)?.displayValue ?? stat(name)?.summary ?? '');
       rows.push({
         team: team.abbr,
         conf: c,
         seed: num(stat('playoffSeed')?.value) ?? 0,
         wins: num(stat('wins')?.value) ?? 0,
         losses: num(stat('losses')?.value) ?? 0,
-        gb: String(stat('gamesBehind')?.displayValue ?? '-'),
-        streak: String(stat('streak')?.displayValue ?? ''),
-        lastTen: String(stat('Last Ten Games')?.displayValue ?? stat('Last Ten Games')?.summary ?? ''),
-        home: String(stat('Home')?.displayValue ?? stat('Home')?.summary ?? ''),
-        road: String(stat('Road')?.displayValue ?? stat('Road')?.summary ?? ''),
+        ties: num(stat('ties')?.value) ?? 0,
+        pct: shown('winPercent'),
+        pointsFor: num(stat('pointsFor')?.value) ?? 0,
+        pointsAgainst: num(stat('pointsAgainst')?.value) ?? 0,
+        streak: shown('streak'),
+        home: shown('Home'),
+        road: shown('Road'),
+        divRecord: shown('vs. Div.') || shown('divisionRecord'),
+        confRecord: shown('vs. Conf.'),
+        clincher: shown('clincher'),
       });
     }
   }

@@ -1,10 +1,10 @@
 /**
- * NBA highlight videos from YouTube. Two sources:
+ * NFL highlight videos from YouTube. Two sources:
  * - the channel's public RSS feed (no key): only the 15 newest uploads, so it is polled often;
  * - with YOUTUBE_API_KEY, the channel's uploads playlist via the Data API (1 quota unit per 50
  *   videos), which reaches back through the whole season.
  */
-import { NBA_CHANNEL_ID, NBA_UPLOADS_PLAYLIST } from '@ygg-nfl/shared';
+import { NFL_CHANNEL_ID, NFL_UPLOADS_PLAYLIST } from '@ygg-nfl/shared';
 import { block, spend } from './quota';
 
 export interface Upload {
@@ -17,7 +17,7 @@ const decode = (s: string) =>
   s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 export async function feed(): Promise<Upload[]> {
-  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${NBA_CHANNEL_ID}`, {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${NFL_CHANNEL_ID}`, {
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`YouTube feed ${res.status}`);
@@ -33,7 +33,7 @@ export async function feed(): Promise<Upload[]> {
 
 /** One page (50) of the uploads playlist, newest first. */
 export async function uploadsPage(key: string, pageToken?: string): Promise<{ items: Upload[]; next: string | null }> {
-  const q = new URLSearchParams({ part: 'snippet', maxResults: '50', playlistId: NBA_UPLOADS_PLAYLIST, key });
+  const q = new URLSearchParams({ part: 'snippet', maxResults: '50', playlistId: NFL_UPLOADS_PLAYLIST, key });
   if (pageToken) q.set('pageToken', pageToken);
   spend(1); // playlistItems.list costs 1 unit per call
   const res = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?${q}`, { signal: AbortSignal.timeout(20_000) });

@@ -19,7 +19,7 @@ export function applyTheme(choice: ThemeChoice) {
   const root = document.documentElement;
   root.classList.remove('ygg-theme-light', 'ygg-theme-dark');
   root.classList.add(dark ? 'ygg-theme-dark' : 'ygg-theme-light');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0f0f0e' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0b1018' : '#eef2f6');
   window.dispatchEvent(new Event('ygg-nfl:theme'));
 }
 

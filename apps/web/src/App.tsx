@@ -3,11 +3,12 @@ import { BrowserRouter, Link as RouterLink, Navigate, Route, Routes, useLocation
 import { Container, LinkProvider, Link, matchHref, SiteFooter, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
 import type { ReactNode } from 'react';
 import { Masthead } from './components/Masthead';
-import { Day } from './pages/Day';
+import { Playoffs } from './pages/Playoffs';
 import { Game } from './pages/Game';
 import { Settings } from './pages/Settings';
 import { Standings } from './pages/Standings';
 import { Team } from './pages/Team';
+import { Week } from './pages/Week';
 
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1 } } });
 
@@ -32,12 +33,13 @@ export function App() {
     <QueryClientProvider client={queries}>
       <BrowserRouter>
         <Routing>
+          <Masthead />
           <Container size="custom" className="page">
-            <Masthead />
             <main>
               <Routes>
-                <Route path="/" element={<Day />} />
-                <Route path="/day/:day" element={<Day />} />
+                <Route path="/" element={<Week />} />
+                <Route path="/week/:slug" element={<Week />} />
+                <Route path="/playoffs" element={<Playoffs />} />
                 <Route path="/standings" element={<Standings />} />
                 <Route path="/teams" element={<Navigate to="/settings" replace />} />
                 <Route path="/teams/:abbr" element={<Team />} />
@@ -46,7 +48,7 @@ export function App() {
                 <Route path="*" element={<Text className="empty">Nothing here.</Text>} />
               </Routes>
             </main>
-            <SiteFooter className="site-foot" end={<Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>}>
+            <SiteFooter className="site-foot" end={<Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NFL on YouTube</Text>}>
               Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link>.
             </SiteFooter>
           </Container>

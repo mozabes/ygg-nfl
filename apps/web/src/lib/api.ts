@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import type { Game, GameDetail, StandingsResponse } from '@ygg-nfl/shared';
+import type { Game, GameDetail, StandingsResponse, WeekResponse } from '@ygg-nfl/shared';
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`/api${path}`);
@@ -13,10 +13,18 @@ const liveInterval = (games: Game[] | undefined) => {
   return games?.some((g) => g.state === 'in' || (g.state === 'pre' && Date.parse(g.start) <= soon)) ? 30_000 : 600_000;
 };
 
-export const useDay = (day: string) =>
+/** A week by slug ("14", "wild-card") or "current". */
+export const useWeek = (slug: string) =>
   useQuery({
-    queryKey: ['games', day],
-    queryFn: () => get<{ day: string; games: Game[]; nextDay: string | null }>(`/games?day=${day}`),
+    queryKey: ['week', slug],
+    queryFn: () => get<WeekResponse>(`/weeks/${slug}`),
+    refetchInterval: (q) => liveInterval(q.state.data?.games),
+  });
+
+export const usePlayoffs = () =>
+  useQuery({
+    queryKey: ['playoffs'],
+    queryFn: () => get<{ season: number; standings: StandingsResponse; games: Game[] }>('/playoffs'),
     refetchInterval: (q) => liveInterval(q.state.data?.games),
   });
 

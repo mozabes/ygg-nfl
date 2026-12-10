@@ -1,12 +1,12 @@
-import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
+import { Grid, Heading, PageHeader, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { useNavigate, useParams } from 'react-router';
-import { seasonLabel, team as findTeam } from '@ygg-nfl/shared';
-import { GameFeature } from '../components/Games';
-import { useStandings, useTeamGames } from '../lib/api';
-import { formatShortDay, teamName, tipTime } from '../lib/format';
-import { usePrefs } from '../lib/prefs';
+import { record, team as findTeam, weekShort } from '@ygg-nfl/shared';
+import { GameCard } from '../components/Games';
 import { Logo } from '../components/Logo';
 import { FollowButton } from '../components/TeamList';
+import { useStandings, useTeamGames } from '../lib/api';
+import { shortName, statusText } from '../lib/format';
+import { usePrefs } from '../lib/prefs';
 
 export function Team() {
   const abbr = (useParams().abbr ?? '').toUpperCase();
@@ -15,103 +15,75 @@ export function Team() {
   const { data, isPending } = useTeamGames(abbr);
   const standings = useStandings().data;
   const { teams } = usePrefs();
-  if (!t) return <Text className="empty">No such team.</Text>;
+  if (!t) return <Text tone="muted">No such team.</Text>;
 
-  const games = data?.games ?? [];
-  const played = games.filter((g) => g.state === 'post' && g.homeScore !== null).reverse();
-  const live = games.find((g) => g.state === 'in');
-  const upcoming = games.filter((g) => g.state === 'pre');
-  const next = live ?? upcoming[0];
+  const games = (data?.games ?? []).filter((g) => g.seasonType >= 2);
+  const next = games.find((g) => g.state === 'in') ?? games.find((g) => g.state === 'pre');
   const s = standings?.rows.find((r) => r.team === abbr);
 
   return (
-    <>
-      <div className="team-head">
+    <Stack gap="3xLarge">
+      <Stack direction="row" align="center" gap="xLarge" wrap>
         <Logo abbr={t.abbr} size={112} />
-        <Heading level={1} className="disp h1">{t.city} {t.name}</Heading>
-        <FollowButton abbr={t.abbr} name={t.name} />
-      </div>
-      <Text className="mono muted lede" style={{ marginTop: 24 }}>
-        {s ? `${s.wins}–${s.losses} · ${s.seed}${['th', 'st', 'nd', 'rd'][s.seed] ?? 'th'} in the ${t.conf} · ${s.streak}` : t.conf}
-        {data && ` · ${seasonLabel(data.season)}`}
-      </Text>
+        <PageHeader
+          title={`${t.city} ${t.name}`}
+          size="4xLarge"
+          subtitle={s ? `${record(s)} · ${t.conf} ${t.div} · seed ${s.seed} in the ${t.conf}${s.streak ? ` · ${s.streak}` : ''}` : `${t.conf} ${t.div}`}
+          actions={<FollowButton abbr={t.abbr} name={t.name} />}
+          style={{ flex: 1 }}
+        />
+      </Stack>
 
       {next && (
-        <section>
-          <Heading level={2} className="disp h2">{live ? 'Live now' : 'Next up'}</Heading>
-          <div className="features">
-            <GameFeature game={next} mine={teams} />
-          </div>
+        <section aria-label="Next game">
+          <Heading level={2} size="xLarge" className="section-title">{next.state === 'in' ? 'Live now' : 'Next up'}</Heading>
+          <Grid minColumnWidth="22rem">
+            <GameCard game={next} mine={teams} big />
+          </Grid>
         </section>
       )}
 
-      <section className="section">
-        <Heading level={2} className="disp h2">Game log</Heading>
-        {isPending && <Text className="empty">Loading…</Text>}
-        {!isPending && played.length === 0 && <Text className="empty">No finished games stored yet.</Text>}
-        {played.length > 0 && (
-          <div className="scroll">
-            <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th className="team">Opponent</th>
-                  <th>Result</th>
-                  <th>Score</th>
-                  <th>Record</th>
-                </tr>
-              </thead>
-              <tbody>
-                {played.map((g) => {
-                  const home = g.home === abbr;
-                  const us = (home ? g.homeScore : g.awayScore) ?? 0;
-                  const them = (home ? g.awayScore : g.homeScore) ?? 0;
-                  const won = us > them;
-                  return (
-                    // The whole row opens the box score; the date is the real link for keyboard users.
-                    <tr key={g.id} className="clickable" onClick={() => navigate(`/games/${g.id}`)}>
-                      <td>
-                        <Link href={`/games/${g.id}`} className="muted" style={{ textDecoration: 'none' }}>{formatShortDay(g.day)}</Link>
-                      </td>
-                      <td className="team">
-                        <span className="opp">
-                          <span className="muted" style={{ display: 'inline-block', width: 28 }}>{home ? 'vs' : 'at'}</span>
-                          <Logo abbr={home ? g.away : g.home} size={28} />
-                          {teamName(home ? g.away : g.home)}
-                        </span>
-                      </td>
-                      <td className={won ? '' : 'accent'} style={{ fontWeight: 600 }}>{won ? 'W' : 'L'}</td>
-                      <td>{us}–{them}</td>
-                      <td className="muted">{(home ? g.homeRecord : g.awayRecord) ?? ''}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </SimpleTable>
-          </div>
+      <section aria-label="Schedule">
+        <Heading level={2} size="xLarge" className="section-title">Schedule</Heading>
+        {isPending ? (
+          <Text tone="muted">Loading…</Text>
+        ) : (
+          <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
+            <thead>
+              <tr>
+                <th>Week</th>
+                <th>Opponent</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              {games.map((g) => {
+                const home = g.home === abbr;
+                const opp = home ? g.away : g.home;
+                const us = home ? g.homeScore : g.awayScore;
+                const them = home ? g.awayScore : g.homeScore;
+                const result =
+                  g.state === 'pre' || us === null || them === null
+                    ? statusText(g)
+                    : `${us > them ? 'W' : us < them ? 'L' : 'T'} ${us}–${them}${g.state === 'in' ? ' (live)' : ''}`;
+                return (
+                  <tr key={g.id} className="clickable" onClick={() => navigate(`/games/${g.id}`)}>
+                    <td>{weekShort({ seasonType: g.seasonType as 2 | 3, week: g.week })}</td>
+                    <td>
+                      <span className="team-name">
+                        <Text as="span" tone="muted" size="small">{home ? 'vs' : '@'}</Text>
+                        <Logo abbr={opp} size={26} />
+                        {shortName(opp)}
+                      </span>
+                    </td>
+                    <td className={result.startsWith('W') ? 'accent' : ''}>{result}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </SimpleTable>
         )}
       </section>
-
-      {upcoming.length > 1 && (
-        <section className="section thin">
-          <Heading level={2} className="disp h2">Coming up</Heading>
-          <div className="rows">
-            {upcoming.slice(next === upcoming[0] ? 1 : 0, 11).map((g) => (
-              <Link key={g.id} href={`/games/${g.id}`} className="row">
-                <span className="mono muted">{formatShortDay(g.day)}</span>
-                <span className="row-match">
-                  <span className="row-team">
-                    <Logo abbr={g.home === abbr ? g.away : g.home} size={32} />
-                    {g.home === abbr ? `vs ${teamName(g.away)}` : `at ${teamName(g.home)}`}
-                  </span>
-                </span>
-                <span className="row-watch mono muted">{tipTime(g.start)}</span>
-                <span className="row-end" />
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-    </>
+    </Stack>
   );
 }

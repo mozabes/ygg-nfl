@@ -2,37 +2,39 @@
 
 NFL games by **week**, where to watch them, followed teams first, standings, a **Playoffs** page,
 scores, team box stats and NFL YouTube highlights. Public, no accounts: prefs in `localStorage`.
-Will live at `nfl.mikeobrien.io` (server 4002, web dev 5195; see `ygg-platform/ports.md`).
+Will live at `nfl.mikeobrien.io` (server 4002, web dev 5195; see `ygg-platform/ports.md`); not deployed.
 
-## Status: scaffold (2026-12-09)
+## Commands
 
-Copied from `../ygg-nba` (same stack, same ygg-ui setup) and renamed. **Only `packages/shared/src/teams.ts`
-is NFL so far**; everything else is still NBA logic and will not typecheck until ported. Port in this order:
+```bash
+npm run dev            # server (:4002, syncs from ESPN) + web (:5195)
+npm run backfill       # every week of the current season (23 requests), boxes, standings
+npm run sync           # the current week and the ones either side, boxes, standings, highlights
+npm run highlights     # YouTube sync + coverage report (highlights:report = no API calls)
+npm run typecheck && npx vitest run
+```
 
-1. **Weeks, not days.** `days.ts` → `weeks.ts`: season weeks 1–18 (`seasontype=2`) and playoff rounds
-   (`seasontype=3`: Wild Card, Divisional, Conference, Super Bowl). ESPN's scoreboard gives the current
-   week and a calendar of week date ranges (`leagues[0].calendar`). Routes: `/` = current week,
-   `/week/:n`, `/playoffs`. The week page shows week N with links to N−1 and N+1; there is no day view.
-2. **espn.ts:** `site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype=2&week=N&dates=<season>`,
-   one request per week. `week.teamsOnBye` gives byes (show them). Box: `summary?event=<id>` team stats.
-   Standings: `apis/v2/sports/football/nfl/standings` (by division).
-3. **db.ts:** games keyed by season + seasontype + week instead of day.
-4. **Standings:** by conference, each division a table (W-L-T, PCT, division and conference records,
-   PF/PA, streak). Ties exist in the NFL: W-L-T everywhere.
-5. **Playoffs** (new): before January, the projected picture per conference: seeds 1–7 (4 division
-   winners by record, then 3 wild cards), "in the hunt" teams, clinched/eliminated marks from ESPN's
-   standings (`clincher` field). Once seasontype 3 starts, the real bracket with results.
-   Seeding tiebreakers are complex: show ESPN's seed when it gives one rather than computing ours.
-6. **Where to watch:** NFL TV differs from the NBA: Sunday afternoon games are regional on CBS/FOX
-   (in market = the team's market, else NFL Sunday Ticket), primetime and Thursday/Monday are national
-   (NBC/Peacock, ESPN/ABC, Prime Video, Netflix), out-of-market Sunday afternoon = Sunday Ticket.
-   Rewrite `broadcasters.ts` + `watch.ts` + their tests for this.
-7. **Highlights:** NFL's YouTube channel posts "Team vs. Team Highlights | Week N" style titles;
-   adapt `matchHighlight` (by week, not date) and the uploads playlist id. Keep `quota.ts` as is.
-8. **Logos:** `apps/web/public/logos/<ABBR>.webp` + `-dark.webp` from ESPN's NFL logo CDN
-   (`teamlogos/nfl/500/<abbr>.png`, `500-dark`).
-9. **Design:** NOT the NBA paper look. Pick a direction from the mood board, then rewrite
-   `styles/theme.css` (tokens) and `styles/app.css` (layout).
+## How it works
+
+- **Weeks, not days** (`packages/shared/src/weeks.ts`): regular season weeks 1–18 (`seasontype=2`),
+  playoffs (`seasontype=3`: 1 Wild Card, 2 Divisional, 3 Conference, 5 Super Bowl; 4 is the Pro Bowl,
+  skipped). URLs: `/` current week, `/week/14`, `/week/wild-card`. "Current" = the earliest week with
+  a game not yet final.
+- **espn.ts:** one scoreboard request per week (`?seasontype&week&dates=<season>`), which also gives the
+  byes. Standings carry ESPN's `playoffSeed` (1–16 per conference, tiebreakers included) and `clincher`
+  (`*` home field, `z` bye, `y` division, `x` in, `e` out): the Playoffs page uses those, never its own math.
+- **Playoffs page:** before the postseason, seeds 1–7 per conference, the Wild Card pairs (2–7, 3–6, 4–5),
+  in the hunt, eliminated. Once seasontype 3 games exist, the real bracket round by round above that.
+- **Where to watch** (`watch.ts`): Sunday games kicking off before 7 PM ET on CBS/FOX are regional (local
+  station in the team's market, otherwise Sunday Ticket, or your station only if it picks the game);
+  everything else is national. `broadcasters.ts` maps names to services: add a rule, with a test.
+- **Highlights:** "Away vs Home Game Highlights | 2026 NFL Season Week 13" (plus typos, "Thanksgiving Day",
+  plain "Highlights", "FULL GAME" replays stored as extended). Matched by team pair + season + week; a title
+  with no week takes the pair's game in the 4 days before upload. **The NFL blocks embedding**, so the game
+  page shows the thumbnail linking to YouTube. Quota handling as in ygg-nba (`quota.ts`).
+- **Look:** night game under the lights. `styles/theme.css` (tokens: slate, chalk, pylon orange, Barlow
+  Condensed / Barlow / JetBrains Mono, rounded cards), `styles/app.css` (layout only).
+- Logos: `apps/web/public/logos/<ABBR>.webp` + `-dark.webp`, 192px, from ESPN's NFL logo CDN.
 
 ## Rules (carried over from ygg-nba)
 
