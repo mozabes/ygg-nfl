@@ -38,6 +38,9 @@ npm run typecheck && npx vitest run
 
 ## Rules (carried over from ygg-nba)
 
+- **ygg-sports** (`../ygg-sports`, linked as a folder): dates, watch types (and for the NBA, MLB and NHL the
+  out-of-market resolver), YouTube/quota/highlight sync, prefs and theme stores. Sport-independent code goes
+  there, not here; after changing it, typecheck and test all four apps.
 - **ygg-ui for everything** (`../ygg-ui`, linked as a folder; `npx --no-install ygg-ui docs <Name>`,
   `npx --no-install ygg-ui check apps/web/src` must stay clean). If ygg-ui lacks a look, add it to
   ygg-ui; no override rules in app CSS that reach inside components.
