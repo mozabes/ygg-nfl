@@ -1,0 +1,139 @@
+/* ygg-nfl's ygg-ui theme: a newspaper sports section. Anton headlines, IBM Plex for body and
+   tabular numbers, square corners, one red. Dark ("night edition") is the default; light is
+   newsprint. This file only overrides --ygg-* tokens (the one-stylesheet theming ygg-ui expects);
+   every colour on the site comes from here. Loaded after @mozabes/ygg-ui/styles. */
+
+:root {
+  /* ygg-ui component tokens: links in the text's colour, red on hover. */
+  --ygg-link-color: currentColor;
+  --ygg-link-hover-color: var(--ygg-text-accent);
+  /* The masthead (Navbar stacked) and the one-line footer. */
+  --ygg-navbar-background: none;
+  --ygg-navbar-padding: 36px 0 14px;
+  --ygg-navbar-gap: 8px 32px;
+  --ygg-navbar-stack-space: 16px;
+  --ygg-navbar-divider: 6px solid var(--ygg-text-strong);
+  --ygg-navbar-border: 1px solid var(--ygg-text-strong);
+  --ygg-navbar-link-color: var(--ygg-text-strong);
+  --ygg-navbar-link-hover-color: var(--ygg-text-strong);
+  --ygg-navbar-active-color: var(--ygg-text-accent);
+  --ygg-navbar-active-decoration: none;
+  --ygg-site-footer-border: 6px solid var(--ygg-text-strong);
+  --ygg-site-footer-padding-block: 20px 0;
+  --ygg-site-footer-fine-color: var(--ygg-text-strong);
+  --ygg-site-footer-fine-size: 13px;
+  --ygg-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --ygg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ygg-font-display: 'Anton', 'Impact', sans-serif;
+
+  /* square, printed */
+  --ygg-border-radius-small: 0;
+  --ygg-border-radius-medium: 0;
+  --ygg-border-radius-large: 0;
+  --ygg-input-border-radius-small: 0;
+  --ygg-input-border-radius-medium: 0;
+  --ygg-input-border-radius-large: 0;
+  --ygg-button-border-radius: 0;
+  --ygg-card-border-radius: 0;
+  --ygg-card-shadow: none;
+  --ygg-button-font-weight: var(--ygg-font-weight-semibold);
+  --ygg-container-max: 77.5rem; /* Container size="custom": the paper's column */
+  --ygg-row-padding: 1.125rem 0.75rem; /* game rows: generous, not airy (see CLAUDE.md design rules) */
+}
+
+
+/* Night edition: the default, also when no theme class is set. */
+:root,
+:root.ygg-theme-dark {
+  color-scheme: dark;
+  --ygg-body-background-color: #0f0f0e;
+  --ygg-body-color: #edebe6;
+  --ygg-text-strong: #edebe6;
+  --ygg-text-muted: #a3a19c;
+  --ygg-text-faint: #8c8a86;
+  --ygg-text-accent: #ff5a4a;
+  --ygg-surface-base-color: #0f0f0e;
+  --ygg-surface-raised-color: #1a1a19;
+  --ygg-surface-raised-color-hover: #242422;
+  --ygg-surface-border-soft-color: #262624;
+  --ygg-panel-background-color: #0f0f0e;
+  --ygg-panel-border-color: #3a3a37;
+  --ygg-card-border-color: #3a3a37;
+  --ygg-input-border-color: #3a3a37;
+
+  --ygg-color-primary-50: color-mix(in oklch, #ff5a4a 8%, white);
+  --ygg-color-primary-100: color-mix(in oklch, #ff5a4a 16%, white);
+  --ygg-color-primary-200: color-mix(in oklch, #ff5a4a 32%, white);
+  --ygg-color-primary-300: color-mix(in oklch, #ff5a4a 52%, white);
+  --ygg-color-primary-400: color-mix(in oklch, #ff5a4a 76%, white);
+  --ygg-color-primary-500: #ff5a4a;
+  --ygg-color-primary-600: color-mix(in oklch, #ff5a4a 84%, black);
+  --ygg-color-primary-700: color-mix(in oklch, #ff5a4a 66%, black);
+  --ygg-color-primary-800: color-mix(in oklch, #ff5a4a 50%, black);
+  --ygg-color-primary-900: color-mix(in oklch, #ff5a4a 34%, black);
+  --ygg-color-primary-950: color-mix(in oklch, #ff5a4a 22%, black);
+  /* filled things (current day, checked boxes, following) are the red itself, ink on top */
+  --ygg-fill-primary: #ff5a4a;
+  --ygg-fill-primary-hover: color-mix(in oklch, #ff5a4a 88%, white);
+  --ygg-fill-primary-active: color-mix(in oklch, #ff5a4a 88%, black);
+  --ygg-fill-primary-label: #0f0f0e;
+}
+
+/* Newsprint: chosen, or the device prefers light while the theme is "auto". */
+:root.ygg-theme-light {
+  color-scheme: light;
+  --ygg-body-background-color: #ffffff;
+  --ygg-body-color: #111111;
+  --ygg-text-strong: #111111;
+  --ygg-text-muted: #555555;
+  --ygg-text-faint: #6a6a6a;
+  --ygg-text-accent: #c41e16;
+  --ygg-surface-base-color: #ffffff;
+  --ygg-surface-raised-color: #f6f6f6;
+  --ygg-surface-raised-color-hover: #ececec;
+  --ygg-surface-border-soft-color: #e2e2e2;
+  --ygg-panel-background-color: #ffffff;
+  --ygg-panel-border-color: #c9c9c9;
+  --ygg-card-border-color: #c9c9c9;
+  --ygg-input-border-color: #c9c9c9;
+
+  --ygg-color-primary-50: color-mix(in oklch, #c41e16 8%, white);
+  --ygg-color-primary-100: color-mix(in oklch, #c41e16 16%, white);
+  --ygg-color-primary-200: color-mix(in oklch, #c41e16 32%, white);
+  --ygg-color-primary-300: color-mix(in oklch, #c41e16 52%, white);
+  --ygg-color-primary-400: color-mix(in oklch, #c41e16 76%, white);
+  --ygg-color-primary-500: #c41e16;
+  --ygg-color-primary-600: color-mix(in oklch, #c41e16 84%, black);
+  --ygg-color-primary-700: color-mix(in oklch, #c41e16 66%, black);
+  --ygg-color-primary-800: color-mix(in oklch, #c41e16 50%, black);
+  --ygg-color-primary-900: color-mix(in oklch, #c41e16 34%, black);
+  --ygg-color-primary-950: color-mix(in oklch, #c41e16 22%, black);
+  --ygg-fill-primary: #c41e16;
+  --ygg-fill-primary-hover: color-mix(in oklch, #c41e16 88%, black);
+  --ygg-fill-primary-active: color-mix(in oklch, #c41e16 76%, black);
+  --ygg-fill-primary-label: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root:where(:not([class*='ygg-theme-'])) {
+    color-scheme: light;
+    --ygg-body-background-color: #ffffff;
+    --ygg-body-color: #111111;
+    --ygg-text-strong: #111111;
+    --ygg-text-muted: #555555;
+    --ygg-text-faint: #6a6a6a;
+    --ygg-text-accent: #c41e16;
+    --ygg-surface-base-color: #ffffff;
+    --ygg-surface-raised-color: #f6f6f6;
+    --ygg-surface-raised-color-hover: #ececec;
+    --ygg-surface-border-soft-color: #e2e2e2;
+    --ygg-panel-background-color: #ffffff;
+    --ygg-panel-border-color: #c9c9c9;
+    --ygg-card-border-color: #c9c9c9;
+    --ygg-input-border-color: #c9c9c9;
+    --ygg-color-primary-500: #c41e16;
+    --ygg-fill-primary: #c41e16;
+    --ygg-fill-primary-hover: color-mix(in oklch, #c41e16 88%, black);
+    --ygg-fill-primary-active: color-mix(in oklch, #c41e16 76%, black);
+    --ygg-fill-primary-label: #ffffff;
+  }
+}

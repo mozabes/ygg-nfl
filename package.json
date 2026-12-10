@@ -1,0 +1,27 @@
+{
+  "name": "ygg-nfl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/server & npm run dev --workspace=apps/web & wait",
+    "dev:server": "npm run dev --workspace=apps/server",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "sync": "npm run sync --workspace=apps/server --",
+    "backfill": "npm run backfill --workspace=apps/server --",
+    "highlights": "npm run highlights --workspace=apps/server",
+    "highlights:report": "npm run highlights:report --workspace=apps/server",
+    "build": "npm run build --workspace=apps/server && npm run build --workspace=apps/web",
+    "start": "npm run start --workspace=apps/server",
+    "typecheck": "npm run typecheck --workspace=packages/shared && npm run typecheck --workspace=apps/server && npm run typecheck --workspace=apps/web",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

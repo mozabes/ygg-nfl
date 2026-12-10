@@ -1,0 +1,29 @@
+{
+  "name": "@ygg-nfl/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "tsx watch --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/index.ts",
+    "sync": "tsx --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/cli.ts sync",
+    "backfill": "tsx --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/cli.ts backfill",
+    "highlights": "tsx --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/cli.ts highlights",
+    "highlights:report": "tsx --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env src/cli.ts highlights:report",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/index.js --external:hono --external:@hono/*",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=../../.env dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@ygg-nfl/shared": "*",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}
