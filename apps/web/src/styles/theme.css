@@ -4,6 +4,11 @@
    This file only overrides --ygg-* tokens; every colour on the site comes from here. */
 
 :root {
+  /* ygg-sports layout knobs: the sticky bar sits above the page column. */
+  --ys-page-padding: 40px 0;
+  --ys-page-min-height: calc(100dvh - 72px);
+  --ys-main-top: 0;
+  --ys-foot-font: var(--ygg-font-sans);
   --ygg-font-sans: 'Barlow', system-ui, sans-serif;
   --ygg-font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --ygg-font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;

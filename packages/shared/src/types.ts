@@ -1,81 +1,16 @@
 /** Shapes the server returns and the web app reads. */
 
-export type GameState = 'pre' | 'in' | 'post';
+import type { Game as SportsGame, GameDetail as SportsGameDetail, StandingsResponse as SportsStandings, WeekResponse as SportsWeek } from '@mozabes/ygg-sports';
 
-/** Who a broadcast is for: the whole country, or the home or away team's market. */
-export type BroadcastScope = 'national' | 'home' | 'away';
+export type { Broadcast, BroadcastScope, GameState, Highlight, PlayerGroup, PlayerLine, TeamBox } from '@mozabes/ygg-sports';
 
-export interface Broadcast {
-  scope: BroadcastScope;
-  /** The name as the source gives it, e.g. "DAZN IND", "Peacock", "Spectrum Sports Net". */
-  name: string;
-  kind: 'tv' | 'streaming';
-}
-
-export interface Game {
-  id: string;
-  season: number;
-  /** 1 preseason, 2 regular season, 3 playoffs (ESPN's numbering). */
-  seasonType: number;
-  /** Week within the season type: 1–18, or the playoff round (see weeks.ts). */
+/** A game: always in a week (regular season 1–18, playoff rounds 1–5). */
+export interface Game extends SportsGame {
   week: number;
-  /** ISO time of kickoff, UTC. */
-  start: string;
-  /** Eastern date of kickoff, YYYY-MM-DD. */
-  day: string;
-  home: string;
-  away: string;
-  homeScore: number | null;
-  awayScore: number | null;
-  state: GameState;
-  /** "Final", "Final/OT", "3rd 5:42", "Sun, December 14th at 1:00 PM EST". */
-  detail: string;
-  /** Points per quarter, home and away. Overtime is period 5. */
-  homeLines: number[];
-  awayLines: number[];
-  homeRecord: string | null;
-  awayRecord: string | null;
-  venue: string | null;
-  broadcasts: Broadcast[];
-  /** YouTube video id of the NFL's game highlights, once posted. */
-  highlight: string | null;
 }
-
-export interface Highlight {
-  videoId: string;
-  kind: 'full' | 'extended';
-  title: string;
-}
-
-/** One player's line in one game. `stats` follows the box's `labels` (MIN, PTS, FG, …). */
-export interface PlayerLine {
-  id: string;
-  name: string;
-  short: string;
-  jersey: string;
-  pos: string;
-  starter: boolean;
-  /** Didn't play; `reason` says why ("COACH'S DECISION", "INJURY"). */
-  dnp: boolean;
-  reason: string | null;
-  stats: string[];
-}
-
-/** One team's box for one game. Team values are as displayed ("39-89", "44"). */
-export interface TeamBox {
-  team: string;
-  stats: Record<string, string>;
-  /** Column labels for player lines, as the source orders them. */
-  labels: string[];
-  players: PlayerLine[];
-  /** The team totals row under the player lines, same order as `labels`. */
-  totals: string[];
-}
-
-export interface GameDetail extends Game {
-  box: TeamBox[];
-  highlights: Highlight[];
-}
+export type GameDetail = SportsGameDetail<Game>;
+export type StandingsResponse = SportsStandings<Standing>;
+export type WeekResponse = SportsWeek<Game>;
 
 export interface Standing {
   team: string;
@@ -97,25 +32,8 @@ export interface Standing {
   clincher: string;
 }
 
-export interface StandingsResponse {
-  /** The day the snapshot was taken (Eastern), or null before the first one. */
-  day: string | null;
-  rows: Standing[];
-}
-
-/** A week's games, plus the teams on bye. */
-export interface WeekResponse {
-  season: number;
-  seasonType: number;
-  week: number;
-  games: Game[];
-  byes: string[];
-  /** The week the site opens on: the first with a game not yet final. */
-  current: { seasonType: number; week: number };
-}
-
 /** Team box stats shown on a game page, in order, with their labels. */
-export const BOX_STATS: readonly { key: string; label: string }[] = [
+export const BOX_STATS: readonly { key: string; label: string; lowerIsBetter?: boolean }[] = [
   { key: 'totalYards', label: 'Total yards' },
   { key: 'netPassingYards', label: 'Passing' },
   { key: 'completionAttempts', label: 'Comp/Att' },
@@ -126,8 +44,8 @@ export const BOX_STATS: readonly { key: string; label: string }[] = [
   { key: 'thirdDownEff', label: '3rd down' },
   { key: 'fourthDownEff', label: '4th down' },
   { key: 'redZoneAttempts', label: 'Red zone' },
-  { key: 'turnovers', label: 'Turnovers' },
-  { key: 'sacksYardsLost', label: 'Sacks-yards' },
-  { key: 'totalPenaltiesYards', label: 'Penalties' },
+  { key: 'turnovers', label: 'Turnovers', lowerIsBetter: true },
+  { key: 'sacksYardsLost', label: 'Sacks-yards', lowerIsBetter: true },
+  { key: 'totalPenaltiesYards', label: 'Penalties', lowerIsBetter: true },
   { key: 'possessionTime', label: 'Possession' },
 ];

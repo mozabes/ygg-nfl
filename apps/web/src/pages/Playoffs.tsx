@@ -1,6 +1,5 @@
-import { Card, EmptyState, Grid, Heading, Link, PageHeader, Row, RowList, Stack, Text } from '@mozabes/ygg-ui';
-import { CONFERENCES, PLAYOFF_ROUNDS, picture, record, team, weekName, type Game, type Standing } from '@ygg-nfl/shared';
-import { GameCard } from '../components/Games';
+import { Card, Grid, Heading, Link, Row, RowList, Stack, Text } from '@mozabes/ygg-ui';
+import { CONFERENCES, picture, record, team, type Standing } from '@ygg-nfl/shared';
 import { Logo } from '../components/Logo';
 import { usePlayoffs } from '../lib/api';
 import { formatLongDay } from '../lib/format';
@@ -79,52 +78,18 @@ function Picture({ rows, mine }: { rows: Standing[]; mine: string[] }) {
   );
 }
 
-/** From January: the real bracket, round by round. */
-function Bracket({ games, mine }: { games: Game[]; mine: string[] }) {
-  return (
-    <Stack gap="2xLarge">
-      {PLAYOFF_ROUNDS.map((r) => {
-        const list = games.filter((g) => g.week === r);
-        if (list.length === 0) return null;
-        return (
-          <section key={r} aria-label={weekName({ seasonType: 3, week: r })}>
-            <Heading level={2} size="xLarge" className="section-title">{weekName({ seasonType: 3, week: r })}</Heading>
-            <Grid minColumnWidth="17rem" gap="large">
-              {list.map((g) => <GameCard key={g.id} game={g} mine={mine} />)}
-            </Grid>
-          </section>
-        );
-      })}
-    </Stack>
-  );
-}
-
-export function Playoffs() {
+/** Under the bracket: this season's seeds, Wild Card weekend, who's in the hunt and who's out. */
+export function Seeds() {
   const q = usePlayoffs();
   const { teams: mine } = usePrefs();
   const rows = q.data?.standings.rows ?? [];
-  const games = q.data?.games ?? [];
-  const started = games.length > 0;
+  if (rows.length === 0) return null;
   return (
-    <Stack gap="3xLarge">
-      <PageHeader
-        title="Playoffs"
-        size="4xLarge"
-        subtitle={
-          started
-            ? `${q.data?.season} postseason`
-            : `Seven teams a conference: four division winners and three wild cards. Seeds from ESPN${q.data?.standings.day ? `, as of ${formatLongDay(q.data.standings.day)}` : ''}.`
-        }
-      />
-      {q.isPending && <Text tone="muted">Loading…</Text>}
-      {started && <Bracket games={games} mine={mine} />}
-      {rows.length > 0 && (
-        <>
-          {started && <Heading level={2} size="xLarge">Final seeds</Heading>}
-          <Picture rows={rows} mine={mine} />
-        </>
-      )}
-      {!q.isPending && rows.length === 0 && <EmptyState title="Nothing to show yet" description="Standings appear after the first sync." />}
+    <Stack gap="xLarge">
+      <Heading level={2} size="xLarge">
+        {(q.data?.games.length ?? 0) > 0 ? 'Final seeds' : `The seeds${q.data?.standings.day ? `, as of ${formatLongDay(q.data.standings.day)}` : ''}`}
+      </Heading>
+      <Picture rows={rows} mine={mine} />
       <Text size="small" tone="muted">
         Tiebreakers are ESPN’s. Clinch marks: Home field, Bye, Division, In; Out means eliminated. See the <Link href="/standings">standings</Link> for every team.
       </Text>

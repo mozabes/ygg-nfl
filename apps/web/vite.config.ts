@@ -9,6 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: { '/api': 'http://127.0.0.1:4002' },
   },
-  // @mozabes/ygg-ui is linked from ../../../ygg-ui, which has its own React; keep one copy.
-  resolve: { dedupe: ['react', 'react-dom'] },
+  // ygg-ui and ygg-sports are linked folders with their own node_modules; keep one copy of each
+  // shared package, or React contexts (router, ygg-ui's LinkProvider) split in two.
+  resolve: { dedupe: ['react', 'react-dom', 'react-router', '@mozabes/ygg-ui', '@tanstack/react-query'] },
 });

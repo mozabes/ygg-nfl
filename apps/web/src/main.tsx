@@ -6,6 +6,7 @@ import '@fontsource/barlow/600.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/600.css';
 import '@mozabes/ygg-ui/styles';
+import '@mozabes/ygg-sports/ui/layout.css';
 import './styles/theme.css';
 import './styles/app.css';
 import { StrictMode } from 'react';

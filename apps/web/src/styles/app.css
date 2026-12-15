@@ -1,17 +1,10 @@
 /* ygg-nfl's layout. Colours, type and radii are tokens in theme.css; these rules only place
-   ygg-ui components (className lands on each component's root) and style the app's own bits. */
-
-.page { padding-block: 40px 0; min-height: calc(100dvh - 72px); display: flex; flex-direction: column; }
-.page > main { flex: 1; }
-.site-foot { margin-top: 96px; }
+   ygg-ui components (className lands on each component's root) and style the app's own bits. The page frame and masthead come from
+   @mozabes/ygg-sports/ui/layout.css. */
 
 .accent { color: var(--ygg-text-accent); }
 .muted { color: var(--ygg-text-muted); }
 .mono { font-family: var(--ygg-font-mono); font-variant-numeric: tabular-nums; }
-
-/* masthead */
-.wordmark { font-family: var(--ygg-font-display); font-weight: 700; font-size: 30px; letter-spacing: 0.02em; color: var(--ygg-text-strong); text-decoration: none; }
-.nav-link { font-weight: 600; font-size: 15px; padding-block: 6px; text-underline-offset: 10px; text-decoration-thickness: 3px; text-decoration-color: var(--ygg-text-accent); }
 
 .section-title { margin-bottom: 20px; }
 .week-nav { display: flex; flex-wrap: wrap; gap: 12px; }
