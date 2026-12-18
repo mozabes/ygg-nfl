@@ -2,7 +2,7 @@
 
 NFL games by **week**, where to watch them, followed teams first, standings, a **Playoffs** page,
 scores, team box stats and NFL YouTube highlights. Public, no accounts: prefs in `localStorage`.
-Will live at `nfl.mikeobrien.io` (server 4002, web dev 5195; see `ygg-platform/ports.md`); not deployed.
+Will live at `ygg-nfl.mikeobrien.io` (server 4002, web dev 5195; see `ygg-platform/ports.md`); not deployed.
 
 ## Commands
 
