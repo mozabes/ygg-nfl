@@ -46,7 +46,7 @@ export function Settings() {
 
         <section>
           <Heading level={2} size="xLarge" className="section-title">Betting odds</Heading>
-          <Switch label="Show pregame odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => setPrefs({ odds: e.currentTarget.checked })} />
+          <Switch label="Show betting odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => setPrefs({ odds: e.currentTarget.checked })} />
         </section>
 
         <section>
