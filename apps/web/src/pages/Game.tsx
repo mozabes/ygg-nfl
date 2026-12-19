@@ -1,4 +1,5 @@
 import { AspectRatio, Button, Card, EmptyState, Eyebrow, Heading, Link, PlayIcon, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { OddsTable, useOdds } from '@mozabes/ygg-sports/ui';
 import { useParams } from 'react-router';
 import { BOX_STATS, weekName, weekSlug, type GameDetail } from '@ygg-nfl/shared';
 import { Logo } from '../components/Logo';
@@ -94,6 +95,17 @@ function TeamStats({ g }: { g: GameDetail }) {
   );
 }
 
+function PregameOdds({ g }: { g: GameDetail }) {
+  const odds = useOdds(g);
+  if (!odds) return null;
+  return (
+    <section aria-label="Pregame odds">
+      <Heading level={2} size="xLarge" className="section-title">Pregame odds</Heading>
+      <OddsTable game={g} odds={odds} />
+    </section>
+  );
+}
+
 export function Game() {
   const { id = '' } = useParams();
   const q = useGame(id);
@@ -117,6 +129,7 @@ export function Game() {
       <Scoreboard g={g} />
       {g.state !== 'post' && <WatchBlock game={g} />}
       <LineScore g={g} />
+      <PregameOdds g={g} />
 
       {video && (
         <section aria-label="Highlights">

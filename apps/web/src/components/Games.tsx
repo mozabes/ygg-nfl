@@ -1,4 +1,5 @@
 import { Card, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { OddsInline } from '@mozabes/ygg-sports/ui';
 import type { Game } from '@ygg-nfl/shared';
 import { shortName, statusText, winner } from '../lib/format';
 import { Logo } from './Logo';
@@ -45,6 +46,7 @@ export function GameCard({ game: g, mine, big = false, time = true }: { game: Ga
         <TeamLine g={g} side="away" big={big} mine={mine} />
         <TeamLine g={g} side="home" big={big} mine={mine} />
       </Stack>
+      <OddsInline game={g} />
       {big ? <WatchBlock game={g} /> : <WatchInline game={g} />}
     </Card>
   );

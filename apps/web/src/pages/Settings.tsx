@@ -1,4 +1,5 @@
-import { Checkbox, Grid, Heading, PageHeader, Select, Stack, Toggle } from '@mozabes/ygg-ui';
+import { Checkbox, Grid, Heading, PageHeader, Select, Stack, Switch, Toggle } from '@mozabes/ygg-ui';
+import { ODDS_HELP } from '@mozabes/ygg-sports/ui';
 import { TeamList } from '../components/TeamList';
 import { MARKETS, SERVICES } from '@ygg-nfl/shared';
 import { setPrefs, toggleService, usePrefs } from '../lib/prefs';
@@ -41,6 +42,11 @@ export function Settings() {
               <Checkbox key={s.id} label={s.label} helpText={s.help} checked={prefs.services.includes(s.id)} onChange={() => toggleService(s.id)} />
             ))}
           </Grid>
+        </section>
+
+        <section>
+          <Heading level={2} size="xLarge" className="section-title">Betting odds</Heading>
+          <Switch label="Show pregame odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => setPrefs({ odds: e.currentTarget.checked })} />
         </section>
 
         <section>
