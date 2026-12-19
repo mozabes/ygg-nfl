@@ -1,4 +1,5 @@
 import { Card, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { venueName } from '@mozabes/ygg-sports';
 import { OddsInline } from '@mozabes/ygg-sports/ui';
 import type { Game } from '@ygg-nfl/shared';
 import { shortName, statusText, winner } from '../lib/format';
@@ -37,9 +38,9 @@ export function GameCard({ game: g, mine, big = false, time = true }: { game: Ga
   return (
     <Card href={`/games/${g.id}`} interactive className={`game-card ${big ? 'big' : ''} ${g.state === 'in' ? 'live' : ''}`} gap="medium">
       {(time || g.state !== 'pre' || big) && (
-        <Stack direction="row" justify="between" align="center" gap="small">
+        <Stack direction="row" justify="between" align="center" gap="small" wrap>
           <Status g={g} time={time} />
-          {g.venue && big && <Text as="span" size="small" tone="muted" lines={1}>{g.venue}</Text>}
+          {g.venue && big && <Text as="span" size="small" tone="muted">{venueName(g)}</Text>}
         </Stack>
       )}
       <Stack gap="small">

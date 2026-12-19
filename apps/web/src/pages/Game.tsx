@@ -1,4 +1,5 @@
 import { AspectRatio, Button, Card, EmptyState, Eyebrow, Heading, Link, PlayIcon, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { venueName } from '@mozabes/ygg-sports';
 import { OddsTable, oddsTitle, useOdds } from '@mozabes/ygg-sports/ui';
 import { useParams } from 'react-router';
 import { BOX_STATS, weekName, weekSlug, type GameDetail } from '@ygg-nfl/shared';
@@ -118,11 +119,14 @@ export function Game() {
     <Stack gap="2xLarge">
       <Stack gap="xSmall">
         <Eyebrow>
-          <Link href={`/week/${weekSlug(w)}`}>{weekName(w)}</Link>
-          {' · '}
-          {/* No day pages in the NFL: the date opens its week too. */}
-          <Link href={`/week/${weekSlug(w)}`}>{longDate(g.start)}</Link>
-          {g.venue && ` · ${g.venue}`}
+          {/* One span, so a long line wraps as text. */}
+          <span>
+            <Link href={`/week/${weekSlug(w)}`}>{weekName(w)}</Link>
+            {' · '}
+            {/* No day pages in the NFL: the date opens its week too. */}
+            <Link href={`/week/${weekSlug(w)}`}>{longDate(g.start)}</Link>
+            {g.venue && ` · ${venueName(g)}`}
+          </span>
         </Eyebrow>
         <Heading level={1} size="3xLarge">{teamName(g.away)} at {teamName(g.home)}</Heading>
       </Stack>
