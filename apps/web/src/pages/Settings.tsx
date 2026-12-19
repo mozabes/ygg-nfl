@@ -44,7 +44,7 @@ export function Settings() {
           </Grid>
         </section>
 
-        <section>
+        <section id="odds">
           <Heading level={2} size="xLarge" className="section-title">Betting odds</Heading>
           <Switch label="Show betting odds" helpText={ODDS_HELP} checked={prefs.odds} onChange={(e) => setPrefs({ odds: e.currentTarget.checked })} />
         </section>

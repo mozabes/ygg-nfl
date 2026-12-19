@@ -88,9 +88,6 @@ export const league: UiLeague<Game, Standing, ServiceId> = {
     note: 'Seven teams a conference; the 1 seed has the bye. After each round the top seed left plays the lowest.',
   },
   about: {
-    why: 'The short version: I wanted one place that answers “when is the game, and where can I watch it?”',
-    rant: 'The rant: regional CBS and FOX maps, Thursday on Prime, Christmas on Netflix, Sunday Ticket, blackouts, and every network’s own app.',
-    does: 'Follow your teams, say where you live and what you pay for, and every game tells you how you can watch it.',
     sources:
       'Schedules, scores, standings and box scores come from ESPN’s public data; highlights are the NFL’s own videos on YouTube. TV listings are whatever the schedule says, run through hand-written rules about who can see what. Nothing here is official.',
   },
