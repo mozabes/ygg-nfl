@@ -26,7 +26,7 @@ To maximize your chances of success:
 1. **Open an issue first** for anything non-trivial. A quick "hey, I want to add X" saves everyone time.
 2. **Keep it focused.** One thing per PR. A PR that fixes a bug AND redesigns the standings AND adds a new feature is a PR that sits open forever.
 3. **Match the existing style.** TypeScript everywhere, and UI comes from [ygg-ui](https://github.com/mozabes/ygg-ui).
-4. **Mind which repo it belongs in.** Most of the app is in [ygg-sports](https://github.com/mozabes/ygg-sports), which runs all six leagues. This repo has only what is specific to NFL.
+4. **Mind which repo it belongs in.** Most of the app is in [ygg-sports](https://github.com/mozabes/ygg-sports), which runs all six leagues. This repo has only what is specific to the NFL.
 5. **Clone them side by side.** `ygg-sports` and `ygg-ui` need to sit next to this folder, with `ygg-ui` built (`yarn build`).
 6. **Run the checks.**
 
