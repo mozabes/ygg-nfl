@@ -4,10 +4,8 @@
    This file only overrides --ygg-* tokens; every colour on the site comes from here. */
 
 :root {
-  /* ygg-sports layout knobs: the sticky bar sits above the page column. */
+  /* ygg-sports layout knobs. */
   --ys-page-padding: 40px 0;
-  --ys-page-min-height: calc(100dvh - 72px);
-  --ys-main-top: 0;
   --ys-foot-font: var(--ygg-font-sans);
   --ygg-font-sans: 'Barlow', system-ui, sans-serif;
   --ygg-font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -30,8 +28,6 @@
 
   --ygg-link-hover-color: var(--ygg-text-accent);
   --ygg-navbar-background: var(--ygg-panel-background-color);
-  --ygg-navbar-padding: 14px 0;
-  --ygg-navbar-gap: 6px 28px;
   --ygg-navbar-link-color: var(--ygg-text-muted);
   --ygg-navbar-link-hover-color: var(--ygg-text-strong);
   --ygg-navbar-active-color: var(--ygg-text-strong);

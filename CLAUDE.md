@@ -42,7 +42,7 @@ npm run typecheck && npx vitest run
 - **Playoffs** (`/playoffs`): the shared bracket (`reseed: true`: later opponents wait for the
   games) with the NFL's seed lists, Wild Card weekend and the hunt under it (`pages/Playoffs.tsx`).
 - **Look:** night game under the lights. `styles/theme.css` (tokens: slate, chalk, pylon orange, Barlow
-  Condensed / Barlow / JetBrains Mono, rounded cards), `styles/app.css` (layout only). The shell, the `bar` masthead and the page frame come
+  Condensed / Barlow / JetBrains Mono, rounded cards), `styles/app.css` (layout only). The shell, the sticky masthead and the page frame come
   from ygg-sports (`/ui`, `layout.css`; NFL sets the `--ys-*` frame values in theme.css), not `content.css`.
 - Logos: `apps/web/public/logos/<ABBR>.webp` + `-dark.webp`, 192px, from ESPN's NFL logo CDN.
 

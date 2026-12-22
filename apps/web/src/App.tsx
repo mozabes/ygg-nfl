@@ -15,7 +15,6 @@ export function App() {
     <SportsApp
       league={league}
       masthead={<Masthead />}
-      mastheadVariant="bar"
       pages={{ slate: <Week />, game: <Game />, team: <Team />, standings: <Standings />, settings: <Settings />, about: <About /> }}
       routes={[{ path: '/playoffs', element: <PlayoffsPage after={<Seeds />} /> }]}
     />

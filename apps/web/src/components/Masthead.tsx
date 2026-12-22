@@ -5,7 +5,6 @@ import * as theme from '../lib/theme';
 export function Masthead() {
   return (
     <SportsMasthead
-      variant="bar"
       league="NFL"
       theme={theme}
       links={[
