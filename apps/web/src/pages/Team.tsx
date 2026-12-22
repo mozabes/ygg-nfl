@@ -64,7 +64,7 @@ export function Team() {
         {isPending ? (
           <Text tone="muted">Loading…</Text>
         ) : (
-          <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
+          <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="game-log">
             <thead>
               <tr>
                 <th>Week</th>
