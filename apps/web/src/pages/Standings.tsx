@@ -1,9 +1,8 @@
-import { Card, EmptyState, Grid, Heading, Link, PageHeader, SimpleTable, Stack, Tag, Text } from '@mozabes/ygg-ui';
+import { Card, EmptyState, Grid, Heading, Link, SimpleTable, Stack, Tag, Text, VisuallyHidden } from '@mozabes/ygg-ui';
 import { CLINCH, CONFERENCES, DIVISIONS, team, type Conference, type Division, type Standing } from '@ygg-nfl/shared';
 import { useNavigate } from 'react-router';
 import { Logo } from '../components/Logo';
 import { useStandings } from '../lib/api';
-import { formatLongDay } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 
 export function ClinchTag({ mark }: { mark: string }) {
@@ -72,7 +71,7 @@ export function Standings() {
   const rows = q.data?.rows ?? [];
   return (
     <Stack gap="3xLarge">
-      <PageHeader title="Standings" size="4xLarge" subtitle={q.data?.day ? `As of ${formatLongDay(q.data.day)}` : undefined} />
+      <VisuallyHidden as="h1">Standings</VisuallyHidden>
       {q.isPending && <Text tone="muted">Loading…</Text>}
       {!q.isPending && rows.length === 0 && <EmptyState title="No standings yet" description="They appear after the first sync." />}
       {rows.length > 0 &&
