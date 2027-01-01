@@ -1,3 +1,4 @@
+import { BASE } from '@mozabes/ygg-sports/web';
 import { team } from '@ygg-nfl/shared';
 
 /**
@@ -10,8 +11,8 @@ export function Logo({ abbr, size = 32, className = '' }: { abbr: string; size?:
   const alt = t ? `${t.city} ${t.name}` : abbr;
   return (
     <span className={`logo ${className}`} style={{ width: size, height: size }}>
-      <img className="logo-light" src={`/logos/${abbr}.webp`} alt={alt} width={size} height={size} loading="lazy" decoding="async" />
-      <img className="logo-dark" src={`/logos/${abbr}-dark.webp`} alt={alt} width={size} height={size} loading="lazy" decoding="async" />
+      <img className="logo-light" src={`${BASE}logos/${abbr}.webp`} alt={alt} width={size} height={size} loading="lazy" decoding="async" />
+      <img className="logo-dark" src={`${BASE}logos/${abbr}-dark.webp`} alt={alt} width={size} height={size} loading="lazy" decoding="async" />
     </span>
   );
 }
